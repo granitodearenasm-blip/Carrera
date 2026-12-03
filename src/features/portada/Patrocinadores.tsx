@@ -89,7 +89,7 @@ export function Patrocinadores() {
       </div>
 
       {/* Invitación a patrocinar, solo con datos verdaderos */}
-      <div className="relative mt-16 overflow-hidden bg-ink p-7 text-on-ink estampa-lg sm:p-10">
+      <div className="relative mt-16 overflow-hidden bg-ink p-5 text-on-ink estampa-lg sm:p-10">
         <Manchas className="text-on-ink/10" manchas={[{ x: 95, y: 20, size: 30, forma: 1 }]} />
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">

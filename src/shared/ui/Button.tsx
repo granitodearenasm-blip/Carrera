@@ -14,7 +14,7 @@ export interface ButtonProps extends PressProps {
   icon?: LucideIcon;
   iconPosition?: 'start' | 'end';
   variant?: ButtonVariant;
-  /** lg: 56 px. md: 48 px. sm: 40 px a la vista, 44 px al dedo */
+  /** lg: 56 px (letra más chica en celular, para que no se salga). md: 48 px. sm: 40 px a la vista, 44 px al dedo */
   size?: 'lg' | 'md' | 'sm';
   fullWidth?: boolean;
   /** Muestra un indicador y bloquea los toques hasta terminar */
@@ -34,7 +34,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   link: 'text-link underline decoration-2 underline-offset-4 hover:decoration-[3px]',
 };
 const SIZE = {
-  lg: 'min-h-14 px-7 text-[1.0625rem]',
+  lg: 'min-h-14 px-4 text-[0.875rem] sm:px-7 sm:text-[1.0625rem]',
   md: 'min-h-12 px-5 text-button',
   sm: "min-h-10 px-4 text-[0.8125rem] before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-['']",
 };

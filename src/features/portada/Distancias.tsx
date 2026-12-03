@@ -23,7 +23,7 @@ const DISTANCIAS = [
 /** Las tres distancias, cada una con su perfil proporcional al recorrido más largo. Todas salen y llegan a la hacienda. */
 export function Distancias() {
   return (
-    <ul className="mt-12 grid gap-6 md:grid-cols-3">
+    <ul className="mt-12 grid gap-6 lg:grid-cols-3">
       {DISTANCIAS.map((d) => (
         <li key={d.km}>
           <Card className="flex h-full flex-col p-6">
@@ -72,7 +72,7 @@ export function Distancias() {
             </ul>
 
             <div className="mt-auto pt-6">
-              <Button label={`Inscribirme a los ${d.km} km`} variant="secondary" fullWidth href="#inscripcion" />
+              <Button label={`Correr ${d.km} km`} variant="secondary" fullWidth href="#inscripcion" />
             </div>
           </Card>
         </li>
