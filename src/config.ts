@@ -66,14 +66,6 @@ export const CONFIG = {
     minutos: 6,
   },
 
-  /* 📸 CARRUSEL DE INSTAGRAM (vía Behold, https://behold.so, plan gratuito)
-     1. Conecta @granitodearena.sm en behold.so  2. Crea un feed JSON  3. Pega su URL en feedUrl.
-     Mientras esté vacío se muestra una tarjeta "Síguenos en Instagram". */
-  instagram: {
-    feedUrl: 'https://feeds.behold.so/b8POB13VZpGfvPa3Akil',
-    maxPublicaciones: 8,
-  },
-
   /* 🏛 SEDE
      autorizada: true → la sección agradece al museo; false → muestra el aviso "sujeta a autorización".
      ✏️ fotos: copia las imágenes a public/img/ y agrégalas aquí. Mientras la lista esté vacía, la galería no aparece.
@@ -84,6 +76,8 @@ export const CONFIG = {
     autorizada: true,
     lat: 19.272663,
     lng: -98.437736,
+    // ✏️ Recorrido de las salas y colecciones el día de la carrera. Lo cobra el museo, no la inscripción.
+    recorrido: { desde: '11:00 a. m.', costo: 50 },
     fotos: [
       { src: 'polaxtla-fachada.jpg', alt: 'Fachada de la hacienda con su galería de vidrio, palmeras y jardín', pie: 'La fachada y el jardín' },
       { src: 'polaxtla-patio.jpg', alt: 'Patio empedrado con corredores de columnas y un árbol grande', pie: 'El patio y sus corredores' },
@@ -116,7 +110,7 @@ export const CONFIG = {
     // ✏️ Cuántos jóvenes viajan a Corea: lo recaudado (menos gastos) se reparte en partes iguales.
     viajeros: 10,
     // ✏️ Lo que cuesta el viaje de cada uno, en pesos. null = todavía por confirmar (no se muestra lo que falta).
-    costoPorViajero: null as number | null,
+    costoPorViajero: 35000 as number | null,
   },
   equipo: {
     // ✏️ Insignias que gana un miembro al llegar a estos corredores inscritos con su link.

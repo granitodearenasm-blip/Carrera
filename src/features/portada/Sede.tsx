@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Car, Footprints, Landmark, MapPin, Navigation, Trash2, Trees } from 'lucide-react';
 import { CONFIG } from '../../config';
-import { img } from '../../shared/format';
+import { img, pesos } from '../../shared/format';
 import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
-import { Pendiente, Seccion } from '../layout/Seccion';
+import { Seccion } from '../layout/Seccion';
 
 const { sede } = CONFIG;
 const BUSQUEDA = encodeURIComponent('Museo Hacienda de San Cristóbal Polaxtla, San Martín Texmelucan, Puebla');
@@ -25,7 +25,7 @@ const HISTORIA = [
 const CUIDADOS = [
   { Icono: Footprints, texto: 'En la salida y la meta, quédate en las zonas señaladas: los jardines no son pista.' },
   { Icono: Trash2, texto: 'Deja tu vaso y tu basura en los botes de la ruta y la meta.' },
-  { Icono: Landmark, texto: 'Las salas y colecciones del museo no forman parte del evento.' },
+  { Icono: Landmark, texto: 'A las salas y colecciones se entra solo con el recorrido del museo.' },
 ];
 
 /** La sede como agradecimiento: el museo nos presta su casa. Es la sección más amplia de la página. */
@@ -94,10 +94,14 @@ export function Sede() {
 
       <div className="mt-16 grid gap-6 lg:grid-cols-2">
         <div className="border-[3px] border-outline bg-ink p-6 text-on-ink shadow-[6px_6px_0_0_var(--color-accent)] sm:p-8">
-          <h3 className="titulo">Visítala también otro día</h3>
+          <h3 className="titulo">Recorre el museo</h3>
+          <p className="mt-3">
+            El día de la carrera hay recorrido por las salas y colecciones <strong>a partir de las {sede.recorrido.desde}</strong> Cuesta{' '}
+            <strong>{pesos(sede.recorrido.costo)} por persona</strong> y se paga directamente al museo; no está incluido en tu inscripción.
+          </p>
           <p className="mt-3">
             La hacienda es casa museo de la {sede.fundacion}: guarda pintura novohispana, tapicería europea y una colección de relojes, rodeada de jardines y un bosque de fresnos.
-            Después de la carrera, vuelve con calma.
+            Si ese día no alcanzas, vuelve con calma.
           </p>
           <Button label="Cómo llegar" icon={Navigation} variant="ink" href={MAPS} className="mt-5" />
         </div>
@@ -132,8 +136,8 @@ export function Sede() {
             <li className="flex gap-4">
               <Car size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
               <div>
-                <strong className="block font-display text-[1.1rem]">Estacionamiento y transporte</strong>
-                <span className="text-on-ink-muted">Llega al menos 45 minutos antes de tu salida.</span> <Pendiente>estacionamiento el día de la carrera</Pendiente>
+                <strong className="block font-display text-[1.1rem]">Estacionamiento</strong>
+                <span className="text-on-ink-muted">Habrá estacionamiento el día de la carrera. Llega al menos 45 minutos antes de tu salida.</span>
               </div>
             </li>
             <li className="flex gap-4">

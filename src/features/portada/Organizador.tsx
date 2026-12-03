@@ -4,7 +4,6 @@ import { img } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { Seccion } from '../layout/Seccion';
-import { Instagram } from './Instagram';
 
 // ✏️ Proyectos de Granito de Arena que ya están en marcha
 const PROYECTOS = [
@@ -76,7 +75,6 @@ export function Organizador() {
           </li>
         ))}
       </ul>
-      <Instagram />
     </Seccion>
   );
 }

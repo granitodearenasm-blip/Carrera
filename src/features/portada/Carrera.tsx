@@ -20,7 +20,7 @@ export function Carrera() {
       <div className="mt-20 max-w-2xl">
         <h3 className="titulo">Por dónde corremos</h3>
         <p className="mt-3 text-fg-muted">
-          Sales de la hacienda, recorres las calles de El Moral y regresas a la meta, donde te esperan tu familia, la medalla y el snack coreano.
+          Sales de la hacienda, recorres las calles de El Moral y regresas a la meta, donde te esperan tu familia, la medalla y un snack de fruta.
         </p>
         <p className="mt-3 text-fg-muted">
           Iremos anunciando el recorrido por etapas en nuestras redes. La ruta estará marcada y habrá personal de apoyo para guiarte en todo el recorrido.

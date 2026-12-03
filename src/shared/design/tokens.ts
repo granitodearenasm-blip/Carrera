@@ -5,7 +5,7 @@
  *
  * Identidad «Varsity Seúl» (design system Hanguk Run): uniforme deportivo universitario cruzado
  * con el skyline de Seúl a línea. Fondo hueso con cuadrícula, marino en lugar de negro, rojo sol
- * solo para lo principal, naranja para números de sección. Esquinas rectas y sombras planas.
+ * solo para lo principal, amarillo de Granito para acentos sobre marino. Esquinas rectas y sombras planas.
  *
  * Solo datos (sin imports ni enums): Node lee este archivo tal cual para generar el CSS.
  * Cada par de texto y fondo se revisa con WCAG AA en tokens.test.ts.
@@ -23,8 +23,8 @@ export const palette = {
   marinoProfundo: '#0B1033',
   /** Rojo sol: botón principal, etiqueta 한국 런, RUN y el sol (un punto más oscuro que #E63B2E para que el blanco llegue a AA) */
   rojo: '#D3302A',
-  /** Naranja destello: números de sección y chispas */
-  naranja: '#FF7A2F',
+  /** Amarillo sol del logo de Granito de Arena: acentos sobre marino */
+  amarillo: '#FDCD00',
   /** Azul pista: enlaces */
   pista: '#3F62C9',
   blanco: '#FFFFFF',
@@ -55,8 +55,8 @@ export const color = {
     accent: palette.rojo,
     accentHover: '#B82621',
     onAccent: palette.blanco,
-    /** Naranja destello: números de sección, chispas (decorativo, nunca texto largo) */
-    accentSoft: palette.naranja,
+    /** Amarillo Granito: acentos sobre marino y fondos de marca (con texto marino encima; nunca texto sobre hueso) */
+    accentSoft: palette.amarillo,
     /** Bloques marinos (menú, distancias, pie) */
     ink: palette.marino,
     inkHover: '#2A378A',
@@ -93,7 +93,7 @@ export const color = {
     accent: '#FF5A4A',
     accentHover: '#FF7466',
     onAccent: palette.marinoNoche,
-    accentSoft: '#FF9A5C',
+    accentSoft: palette.amarillo,
     ink: palette.marinoProfundo,
     inkHover: '#141B47',
     onInk: palette.hueso,
@@ -108,7 +108,7 @@ export const color = {
     link: '#8EA6F0',
     success: '#8FD69A',
     successSoft: '#1E3A32',
-    focus: '#FF9A5C',
+    focus: palette.amarillo,
     scrim: 'rgba(0, 0, 0, 0.65)',
   },
 } as const;
@@ -117,7 +117,7 @@ export type ThemeName = keyof typeof color;
 export type ColorRole = keyof (typeof color)['light'];
 
 /** Franjas de uniforme varsity: divisores, cinta de meta y progreso. Decorativas. */
-export const saekdong = [palette.marino, palette.blanco, palette.rojo, palette.blanco, palette.marino, palette.naranja, palette.marino] as const;
+export const saekdong = [palette.marino, palette.blanco, palette.rojo, palette.blanco, palette.marino, palette.amarillo, palette.marino] as const;
 
 /** Familias (Google Fonts). Damion solo para «Hanguk» del logotipo; Archivo para todo lo demás. */
 export const font = {

@@ -52,7 +52,7 @@ export function Seccion({ id, titulo, ko, entrada, tone = 'page', children, clas
 /** Dato que Granito de Arena todavía debe confirmar: se muestra como pendiente, nunca se inventa. */
 export function Pendiente({ children }: { children?: ReactNode }) {
   return (
-    <span className="inline-block rounded-sm border-[1.5px] border-dashed border-on-accent/60 bg-accent-soft px-1.5 py-px text-[0.9em] font-semibold text-on-accent">
+    <span className="inline-block rounded-sm border-[1.5px] border-dashed border-ink/60 bg-accent-soft px-1.5 py-px text-[0.9em] font-semibold text-ink">
       Por confirmar{children ? <>: {children}</> : null}
     </span>
   );

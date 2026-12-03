@@ -2,11 +2,13 @@ import { Clock, Droplet, Flag, HeartPulse } from 'lucide-react';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 
-// ✏️ Distancias, salidas y para quién es cada una. Los puestos de hidratación son km del recorrido.
+// ✏️ Distancias, salidas y para quién es cada una. Los puntos de hidratación (solo agua) son km del recorrido.
+// Las rutas comparten camino (la de 10 pasa por la de 5 y la de 5 por la de 3), así que comparten también los puntos.
+// Con un solo punto se dibuja la gota pero no se escribe el km: es aproximado hasta tener la ruta definitiva.
 // calles: por dónde va la ruta; vacío = se anunciará por etapas (no se muestra el trazo todavía).
 const DISTANCIAS = [
-  { km: 3, ruta: 'Ruta Jeju', ko: '제주', salida: '7:30', hidratacion: [] as number[], calles: '', para: 'Ideal si vas empezando o si corres con tu familia.' },
-  { km: 5, ruta: 'Ruta Seúl', ko: '서울', salida: '7:15', hidratacion: [] as number[], calles: '', para: 'Un reto cómodo si ya trotas de vez en cuando.' },
+  { km: 3, ruta: 'Ruta Jeju', ko: '제주', salida: '7:30', hidratacion: [2.5], calles: '', para: 'Ideal si vas empezando o si corres con tu familia.' },
+  { km: 5, ruta: 'Ruta Seúl', ko: '서울', salida: '7:15', hidratacion: [2.5], calles: '', para: 'Un reto cómodo si ya trotas de vez en cuando.' },
   {
     km: 10,
     ruta: 'Ruta Busan',
@@ -61,7 +63,7 @@ export function Distancias() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Droplet size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
-                <span>{d.hidratacion.length ? `Hidratación en los km ${d.hidratacion.join(', ')} y en la meta` : 'Agua y bebida isotónica en la meta'}</span>
+                <span>{d.hidratacion.length > 1 ? `Agua en los km ${d.hidratacion.join(', ')} y en la meta` : 'Agua en la ruta y en la meta'}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <HeartPulse size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />

@@ -70,7 +70,8 @@ export function Nav() {
         </nav>
         <div className="ml-auto flex items-center gap-1 xl:ml-2">
           <ThemeSwitch />
-          <Button label="Inscríbete" size="sm" href="#inscripcion" className="hidden sm:inline-flex" />
+          {/* Secundario: el principal es el de la portada y, al bajar, el flotante */}
+          <Button label="Inscríbete" size="sm" variant="secondary" href="#inscripcion" className="max-sm:hidden" />
           <IconButton icon={Menu} label="Abrir menú" onPress={() => setAbierto(true)} expanded={abierto} className="xl:hidden" />
         </div>
       </Contenedor>
@@ -103,7 +104,7 @@ export function Nav() {
   );
 }
 
-/** En el celular: botón fijo abajo para inscribirse, que se esconde al llegar a la inscripción. */
+/** Botón para inscribirse que sigue al bajar: barra en el celular, flotante en la esquina en pantallas grandes. Se esconde en la portada y en la inscripción. */
 export function BarraInscripcion() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -127,10 +128,11 @@ export function BarraInscripcion() {
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-(--layer-sticky) border-t-[2.5px] border-outline bg-page px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-(--duration-base) sm:hidden ${visible ? '' : 'translate-y-full'}`}
+      className={`fixed inset-x-0 bottom-0 z-(--layer-sticky) border-t-[2.5px] border-outline bg-page px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-(--duration-base) sm:inset-x-auto sm:right-6 sm:bottom-6 sm:border-0 sm:bg-transparent sm:p-0 ${visible ? '' : 'translate-y-full sm:translate-y-[calc(100%+2rem)]'}`}
       aria-hidden={!visible}
     >
-      <Button label={`Inscríbete por ${pesos(PRECIO)}`} fullWidth href="#inscripcion" disabled={!visible} />
+      <Button label={`Inscríbete por ${pesos(PRECIO)}`} fullWidth href="#inscripcion" disabled={!visible} className="sm:hidden" />
+      <Button label={`Inscríbete por ${pesos(PRECIO)}`} size="lg" href="#inscripcion" disabled={!visible} className="max-sm:hidden" />
     </div>
   );
 }

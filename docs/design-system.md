@@ -36,11 +36,11 @@ En el orden en que alguien decide inscribirse (patrón "Event Landing" de `ui-ux
 | `page` | `#F6F1E7` (hueso) | Fondo, con la cuadrícula `line` |
 | `fg` / `outline` / `stamp` / `ink` | `#1F2A6B` (marino) | Texto, contornos, sombras y bloques fuertes (menú, pie); sustituye al negro |
 | `accent` | `#D3302A` (rojo sol) | Botón principal, etiqueta 한국 런, RUN y el sol. Nunca fondos grandes |
-| `accentSoft` | `#FF7A2F` (naranja) | Números de sección y chispas, nunca texto largo |
+| `accentSoft` | `#FDCD00` (amarillo Granito) | Acentos sobre marino (RUN del menú) y fondos de marca con texto marino; nunca texto sobre hueso |
 | `link` / `info` | `#3F62C9` (azul pista) | Enlaces e información |
 | `danger` | `#A81E2A` | Errores, distinto del rojo sol |
 
-En oscuro el fondo es marino noche (`#141B47`) y el texto hueso. Proporción aproximada: 60 % hueso, 30 % marino, 10 % rojo/naranja. Sin degradados, morado ni rosa.
+En oscuro el fondo es marino noche (`#141B47`) y el texto hueso. Proporción aproximada: 60 % hueso, 30 % marino, 10 % rojo/amarillo. Sin degradados, morado ni rosa.
 
 Reglas: solo clases semánticas (`bg-surface`, `text-fg`, `bg-accent`…), nunca hex sueltos ni `dark:`.
 

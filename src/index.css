@@ -107,18 +107,17 @@ label {
   text-transform: uppercase;
 }
 
-/* «Hanguk» del logotipo: script hueso con contorno marino y doble sombra */
+/* «Hanguk» del logotipo: script blanco con contorno marino y sombra plana.
+   La sombra va con drop-shadow para que siga al contorno y no solo al relleno. */
 @utility logo-script {
   font-family: var(--font-logo);
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
-  color: var(--color-page);
-  -webkit-text-stroke: 0.14em var(--color-outline);
+  color: var(--color-surface);
+  -webkit-text-stroke: 0.075em var(--color-outline);
   paint-order: stroke fill;
-  text-shadow:
-    0.05em 0.06em 0 var(--color-outline),
-    0.09em 0.11em 0 var(--color-sand);
+  filter: drop-shadow(0.045em 0.05em 0 var(--color-stamp));
 }
 
 /* ---------- Bloques: contorno marino recto + sombra plana desplazada ---------- */

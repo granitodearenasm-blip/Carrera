@@ -12,7 +12,7 @@ const dias = CONFIG.pago.diasParaPagar;
 export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Cuánto cuesta y qué incluye?',
-    respuesta: `${precio} por corredor en cualquier distancia. Incluye tu número con tu nombre, playera oficial dry-fit, medalla al cruzar la meta, hidratación en la ruta y un snack coreano.`,
+    respuesta: `${precio} por corredor en cualquier distancia. Incluye tu número con tu nombre, playera oficial dry-fit, morral con promociones de nuestros patrocinadores, medalla al cruzar la meta, hidratación en la ruta y un snack de fruta al finalizar.`,
   },
   {
     pregunta: '¿Cómo y cuándo pago?',
@@ -56,13 +56,15 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Cómo llego y dónde me estaciono?',
-    respuesta: `La salida y la meta están en el ${CONFIG.sede.nombre}, Prol. Ignacio Zaragoza s/n, en San Martín Texmelucan. Llega al menos 45 minutos antes de tu salida.`,
-    pendiente: 'estacionamiento y transporte el día de la carrera',
+    respuesta: `La salida y la meta están en el ${CONFIG.sede.nombre}, Prol. Ignacio Zaragoza s/n, en San Martín Texmelucan. Habrá estacionamiento el día de la carrera. Llega al menos 45 minutos antes de tu salida.`,
+  },
+  {
+    pregunta: '¿Puedo conocer el museo ese día?',
+    respuesta: `Sí. Hay recorrido por las salas y colecciones a partir de las ${CONFIG.sede.recorrido.desde} Cuesta ${pesos(CONFIG.sede.recorrido.costo)} por persona y se paga directamente al museo; no está incluido en tu inscripción.`,
   },
   {
     pregunta: '¿Cómo son los premios?',
-    respuesta:
-      'Hay $20,000 en efectivo para los tres primeros lugares de cada distancia, en rama femenil y varonil. Se entregan en efectivo presentando identificación oficial. También premiamos el mejor outfit K-culture.',
+    respuesta: 'Hay $20,000 en efectivo para los tres primeros lugares de cada distancia, en rama femenil y varonil. Se entregan en efectivo presentando identificación oficial.',
   },
   {
     pregunta: '¿Qué hacen con mis datos?',

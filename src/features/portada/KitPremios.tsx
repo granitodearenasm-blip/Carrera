@@ -1,16 +1,14 @@
 import type { ComponentType } from 'react';
-import { Sparkles } from 'lucide-react';
-import { EMAIL } from '../../config';
 import { pesos } from '../../shared/format';
-import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
-import { Medalla, Playera, Snack } from './ilustraciones';
+import { Fruta, Medalla, Morral, Playera } from './ilustraciones';
 
 /* ✏️ Cuando tengan fotos del kit, cópienlas a public/img/ y cambien la ilustración por una <img>. */
 const KIT: { Ilustracion: ComponentType<{ className?: string }>; titulo: string; texto: string }[] = [
   { Ilustracion: Playera, titulo: 'Playera oficial', texto: 'Diseño HANGUK RUN en tela dry-fit.' },
+  { Ilustracion: Morral, titulo: 'Morral', texto: 'Con promociones de nuestros patrocinadores.' },
   { Ilustracion: Medalla, titulo: 'Medalla al cruzar la meta', texto: 'Con diseño coreano, para todas las distancias.' },
-  { Ilustracion: Snack, titulo: 'Snack coreano', texto: 'Y bebida isotónica para reponerte en la meta.' },
+  { Ilustracion: Fruta, titulo: 'Snack de fruta al finalizar', texto: 'Y agua para reponerte en la meta.' },
 ];
 
 // ✏️ Premios en efectivo por rama (femenil y varonil). Suma actual: $20,000
@@ -74,13 +72,6 @@ export function KitPremios() {
           </tbody>
         </table>
         <p className="mt-3 text-small text-on-ink-muted">Por rama. Se entregan en efectivo con identificación oficial.</p>
-        <div className="mt-6 rounded-lg border-[2px] border-dashed border-accent p-4">
-          <p className="flex items-center gap-2 font-display text-[1.1rem] font-semibold text-accent">
-            <Sparkles size={18} aria-hidden="true" /> Mejor outfit K-culture
-          </p>
-          <p className="mt-1 text-small text-on-ink-muted">Hanbok, K-pop, K-drama… en cualquier distancia. Premio por anunciar.</p>
-          <Button label="Patrocinar este premio" variant="secondary" size="sm" className="mt-3" href={`mailto:${EMAIL}?subject=Patrocinio%20del%20premio%20K-culture`} />
-        </div>
       </Card>
     </div>
   );

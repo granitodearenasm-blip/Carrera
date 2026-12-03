@@ -49,20 +49,32 @@ export function Medalla({ className = '' }: { className?: string }) {
   );
 }
 
-/** Snack coreano (un samgak gimbap, la bola de arroz triangular). */
-export function Snack({ className = '' }: { className?: string }) {
+/** Morral de cordones con las franjas de la playera. */
+export function Morral({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 110" aria-hidden="true" className={className}>
+      <path d="M40 24 C20 44 16 74 24 98 M80 24 C100 44 104 74 96 98" fill="none" stroke="var(--color-outline)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M36 10 L84 10 L78 26 C90 42 94 74 92 102 L28 102 C26 74 30 42 42 26Z" fill="var(--color-surface)" {...TRAZO} strokeWidth={5} />
+      <path d="M42 26 H78" stroke="var(--color-outline)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M31 66 H89" stroke="#CD2E3A" strokeWidth="6" />
+      <path d="M31 74 H89" stroke="#0047A0" strokeWidth="6" />
+    </svg>
+  );
+}
+
+/** Snack de fruta: una manzana con su hoja. */
+export function Fruta({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 110" aria-hidden="true" className={className}>
       <path
-        d="M60 10 C66 10 70 14 74 20 L108 82 C112 90 108 100 98 100 L22 100 C12 100 8 90 12 82 L46 20 C50 14 54 10 60 10Z"
-        fill="var(--color-surface)"
+        d="M60 34 C50 24 22 24 20 54 C18 80 36 104 48 102 C54 101 56 99 60 99 C64 99 66 101 72 102 C84 104 102 80 100 54 C98 24 70 24 60 34Z"
+        fill="var(--color-accent)"
         {...TRAZO}
         strokeWidth={5}
       />
-      <path d="M36 70 L84 70 L92 100 L28 100Z" fill="var(--color-ink)" stroke="var(--color-outline)" strokeWidth="5" strokeLinejoin="round" />
-      <circle cx="48" cy="48" r="3.5" fill="var(--color-outline)" />
-      <circle cx="72" cy="48" r="3.5" fill="var(--color-outline)" />
-      <path d="M52 58 Q60 64 68 58" fill="none" stroke="var(--color-outline)" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M60 34 C60 24 58 16 54 10" fill="none" stroke="var(--color-outline)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M62 22 C68 8 80 6 90 8 C88 20 76 26 62 22Z" fill="var(--color-success)" stroke="var(--color-outline)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M34 56 C34 48 38 43 44 42" fill="none" stroke="var(--color-surface)" strokeWidth="5" strokeLinecap="round" />
     </svg>
   );
 }

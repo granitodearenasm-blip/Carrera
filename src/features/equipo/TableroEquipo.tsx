@@ -113,7 +113,7 @@ export function TableroEquipo({ d }: { d: MiEquipo }) {
           </h2>
           <ol className="mt-3 space-y-1.5">
             {[...top, ...(yoFuera ? [yoFuera] : [])].map((r) => (
-              <li key={`${r.nombre}-${r.yo}`} className={`flex justify-between rounded-sm px-2 py-1 ${r.yo ? 'bg-accent-soft font-bold' : ''}`}>
+              <li key={`${r.nombre}-${r.yo}`} className={`flex justify-between rounded-sm px-2 py-1 ${r.yo ? 'bg-accent-soft font-bold text-ink' : ''}`}>
                 <span>
                   {d.ranking.indexOf(r) + 1}. {r.nombre}
                   {r.yo ? ' (tú)' : ''}
