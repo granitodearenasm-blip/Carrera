@@ -112,7 +112,7 @@ function Reglamento() {
           No hay reembolsos: tu inscripción es un donativo para la representación de los jóvenes voluntarios de Granito de Arena. Los cambios de distancia o talla dependen de la
           disponibilidad.
         </li>
-        <li>Los premios son solo en efectivo (bolsa total de $20,000) y se entregan con identificación oficial.</li>
+        <li>Los premios son solo en efectivo (bolsa total de $15,000 para 18 ganadores) y se entregan con identificación oficial.</li>
       </ol>
       <h3 className="mt-7 subtitulo">Carta responsiva</h3>
       <p className="mt-2 text-fg">

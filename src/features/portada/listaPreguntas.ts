@@ -64,7 +64,8 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Cómo son los premios?',
-    respuesta: 'Hay $20,000 en efectivo para los tres primeros lugares de cada distancia, en rama femenil y varonil. Se entregan en efectivo presentando identificación oficial.',
+    respuesta:
+      'Hay 18 ganadores: los tres primeros lugares de cada distancia, en rama femenil y varonil, se reparten $15,000 en efectivo. En 10 km: $2,000, $1,100 y $600; en 5 km: $1,300, $800 y $400; en 3 km: $700, $400 y $200, en cada rama. Se entregan en efectivo presentando identificación oficial.',
   },
   {
     pregunta: '¿Qué hacen con mis datos?',

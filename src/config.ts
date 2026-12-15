@@ -101,7 +101,7 @@ export const CONFIG = {
     {
       nombre: 'Mundo E',
       nivel: 'platino',
-      logo: 'mundo-e.svg',
+      logo: 'mundo-e-color.svg',
       logoOscuro: 'mundo-e-blanco.svg',
       url: 'https://maps.app.goo.gl/SowCMT7BndcV9TKZA',
       descripcion: 'Centro de Servicio Italika.',

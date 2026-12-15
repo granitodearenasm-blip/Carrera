@@ -11,13 +11,15 @@ const KIT: { Ilustracion: ComponentType<{ className?: string }>; titulo: string;
   { Ilustracion: Fruta, titulo: 'Snack de fruta al finalizar', texto: 'Y agua para reponerte en la meta.' },
 ];
 
-// ✏️ Premios en efectivo por rama (femenil y varonil). Suma actual: $20,000
+// ✏️ Premios en efectivo por rama (femenil y varonil). Suma actual: $15,000 para 18 ganadores
 const PREMIOS = [
-  { distancia: '10 km', lugares: [2400, 1400, 900] },
-  { distancia: '5 km', lugares: [1700, 1100, 600] },
-  { distancia: '3 km', lugares: [1000, 600, 300] },
+  { distancia: '10 km', lugares: [2000, 1100, 600] },
+  { distancia: '5 km', lugares: [1300, 800, 400] },
+  { distancia: '3 km', lugares: [700, 400, 200] },
 ];
-const BOLSA = PREMIOS.reduce((s, p) => s + p.lugares.reduce((a, b) => a + b, 0) * 2, 0);
+const RAMAS = 2;
+const BOLSA = PREMIOS.reduce((s, p) => s + p.lugares.reduce((a, b) => a + b, 0) * RAMAS, 0);
+const GANADORES = PREMIOS.reduce((s, p) => s + p.lugares.length * RAMAS, 0);
 
 /** Lo que recibes al inscribirte y lo que puedes ganar. */
 export function KitPremios() {
@@ -40,8 +42,13 @@ export function KitPremios() {
       </Card>
 
       <Card tone="ink" className="p-6 sm:p-8">
-        <h3 className="titulo">{pesos(BOLSA)} en premios</h3>
-        <p className="mt-2 text-on-ink-muted">En efectivo, para los tres primeros lugares de cada distancia, en rama femenil y varonil.</p>
+        {/* Lo que más se destaca: cuántas personas ganan, no solo cuánto dinero hay */}
+        <h3>
+          <span className="block cifra text-[4.5rem] leading-none text-accent sm:text-[5.5rem]">{GANADORES}</span>
+          <span className="mt-1 block titulo">ganadores</span>
+        </h3>
+        <p className="mt-3 font-display text-[1.25rem] font-semibold">{pesos(BOLSA)} en premios en efectivo</p>
+        <p className="mt-1 text-on-ink-muted">Los tres primeros lugares de cada distancia, en rama femenil y varonil: más oportunidades de subir al podio.</p>
         <table className="mt-5 w-full text-left tabular-nums">
           <caption className="sr-only">Premio por distancia y lugar, en cada rama</caption>
           <thead>
