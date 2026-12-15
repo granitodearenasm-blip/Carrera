@@ -161,7 +161,7 @@ label {
 
 /* Perforación del dorsal (el talón que se desprende) */
 @utility perforado {
-  background-image: radial-gradient(circle, var(--color-outline) 1.6px, transparent 1.8px);
+  background-image: radial-gradient(circle, var(--perforado, var(--color-outline)) 1.6px, transparent 1.8px);
   background-size: 10px 4px;
   background-repeat: repeat-x;
   background-position: center;

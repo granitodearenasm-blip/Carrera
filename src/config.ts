@@ -86,35 +86,30 @@ export const CONFIG = {
   },
 
   /* 🤝 PATROCINADORES
-     nivel: 'platino' (tarjeta grande, va primero), 'oro', 'plata' o 'bronce'.
-     logo: archivo en public/img/patrocinadores/ para fondo claro; logoOscuro (opcional) para el tema oscuro.
+     nivel: 'platino' (logo más grande, va primero), 'oro', 'plata' o 'bronce'.
+     logo: archivo en public/img/patrocinadores/ con fondo transparente; se muestra en un solo color (silueta), sobre un dorsal marino.
      Si un nivel tiene lugar libre se muestra UN recuadro "Tu marca aquí" (nunca cuántos quedan). */
   patrocinadores: [
     {
       nombre: 'Trellum',
       nivel: 'platino',
       logo: 'trellum.svg',
-      logoOscuro: 'trellum-blanco.svg',
       url: 'https://trellum.io',
-      descripcion: 'Planea tu viaje día a día con tu gente: rutas en el mapa, horarios y presupuesto.',
     },
     {
       nombre: 'Mundo E',
       nivel: 'platino',
       logo: 'mundo-e-color.svg',
-      logoOscuro: 'mundo-e-blanco.svg',
       url: 'https://maps.app.goo.gl/SowCMT7BndcV9TKZA',
-      descripcion: 'Centro de Servicio Italika.',
     },
     {
       nombre: 'Colegio Renacimiento',
       nivel: 'platino',
       logo: 'colegio-renacimiento.webp',
       url: 'http://crenacimiento.mx/',
-      descripcion: 'Lo que en el niño se siembra, en el hombre se cosecha.',
     },
-    { nombre: 'Ferchis', nivel: 'plata', logo: 'ferchis.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
-    { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma.png', logoOscuro: 'monokroma-blanco.png', url: 'https://www.instagram.com/monokroma_sm/' },
+    { nombre: 'Ferchis', nivel: 'plata', logo: 'ferchis-rosa.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
+    { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma-logo.png', url: 'https://www.instagram.com/monokroma_sm/' },
   ] as Patrocinador[],
 
   patrocinio: {
@@ -141,7 +136,7 @@ export const CONFIG = {
 /* ======================== FIN DE CONFIGURACIÓN ======================== */
 
 export type NivelPatrocinio = 'platino' | 'oro' | 'plata' | 'bronce';
-export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; logoOscuro?: string; url?: string; descripcion?: string };
+export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; url?: string };
 
 export const EMAIL = 'granitodearena.sm@gmail.com';
 export const INSTAGRAM_URL = 'https://www.instagram.com/granitodearena.sm/';

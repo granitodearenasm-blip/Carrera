@@ -8,15 +8,20 @@ export function TiraPatrocinadores({ fondo = 'tema', className = '' }: { fondo?:
   return (
     <div className={className}>
       <p className={`text-small font-semibold ${fondo === 'oscuro' ? 'text-on-ink-muted' : 'text-fg-muted'}`}>Con el apoyo de</p>
-      <ul className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <ul className={`mt-4 flex flex-wrap items-center gap-x-8 gap-y-5 ${fondo === 'oscuro' ? 'text-on-ink' : 'text-fg'}`}>
         {lista.map((p) => (
           <li key={p.nombre}>
             {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener" className="block rounded-sm">
-                <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'platino' ? 'h-9' : 'h-7'} />
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noopener"
+                className={`block rounded-sm transition-colors ${fondo === 'oscuro' ? 'hover:text-accent-soft' : 'hover:text-accent'}`}
+              >
+                <LogoPatrocinador p={p} className={p.nivel === 'platino' ? 'h-12 w-32' : 'h-9 w-24'} />
               </a>
             ) : (
-              <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'platino' ? 'h-9' : 'h-7'} />
+              <LogoPatrocinador p={p} className={p.nivel === 'platino' ? 'h-12 w-32' : 'h-9 w-24'} />
             )}
           </li>
         ))}

@@ -1,20 +1,26 @@
-import { ExternalLink, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { CONFIG, EMAIL } from '../../config';
 import { fechaConDia } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
-import { Card } from '../../shared/ui/Card';
 import { Manchas } from '../../shared/ui/decoracion';
 import { Seccion } from '../layout/Seccion';
-import { LogoPatrocinador } from './LogoPatrocinador';
+import { DorsalPatrocinador } from './DorsalPatrocinador';
 import { agruparPatrocinadores } from './nivelesPatrocinio';
 
 const CORREO = `mailto:${EMAIL}?subject=Quiero%20patrocinar%20HANGUK%20RUN`;
-const ALTURA = { oro: 'h-32', plata: 'h-28', bronce: 'h-20' } as const;
-const COLUMNAS = { oro: 'sm:grid-cols-3', plata: 'grid-cols-2 sm:grid-cols-4', bronce: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' } as const;
+// Cada nivel, más chico que el anterior (el dorsal escala con la fuente). El nombre del nivel no se publica: el tamaño y el orden ya lo dicen.
+const TAMANO = {
+  platino: { lista: 'sm:grid-cols-2 lg:grid-cols-3', dorsal: 'text-[15px] sm:text-[16px]', logo: 'h-24 sm:h-28' },
+  oro: { lista: 'sm:grid-cols-2 lg:grid-cols-3', dorsal: 'text-[13px]', logo: 'h-20' },
+  plata: { lista: 'grid-cols-2 lg:grid-cols-4', dorsal: 'text-[10px] sm:text-[12px]', logo: 'h-14 sm:h-16' },
+  bronce: { lista: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6', dorsal: 'text-[9px]', logo: 'h-10' },
+} as const;
 
 /** Los patrocinadores, en grande: sin ellos no hay carrera. Y la invitación a sumarse. */
 export function Patrocinadores() {
-  const [platino, ...niveles] = agruparPatrocinadores();
+  const grupos = agruparPatrocinadores().filter((g) => g.patrocinadores.length > 0);
+  // Un solo recuadro libre en toda la sección, en el nivel más bajo que tenga lugar, sin decir cuántos quedan
+  const conLugar = grupos.findLast((g) => g.libres > 0)?.id;
   return (
     <Seccion
       id="patrocinadores"
@@ -22,70 +28,26 @@ export function Patrocinadores() {
       titulo="Ellos hacen posible la carrera"
       entrada="Empresas y aliados que respaldan a la delegación. Cuando elijas dónde comprar o qué usar, acuérdate de quién nos apoyó."
     >
-      {/* Platino: tarjetas grandes con logo, descripción y enlace */}
-      <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {platino.patrocinadores.map((p) => (
-          <li key={p.nombre}>
-            <Card className="flex h-full flex-col gap-5 p-7 sm:p-9" look="estampa">
-              <p className="text-small font-semibold text-fg-muted">{platino.nombre}</p>
-              <LogoPatrocinador p={p} className="h-20 w-auto max-w-full self-start sm:h-24" />
-              {p.descripcion ? <p className="text-lead">{p.descripcion}</p> : null}
-              {p.url ? <Button label="Conócelos" icon={ExternalLink} iconPosition="end" variant="secondary" href={p.url} className="mt-auto self-start" /> : null}
-            </Card>
-          </li>
+      <div className="mt-12 space-y-8">
+        {grupos.map((g) => (
+          <ul key={g.id} className={`grid gap-6 sm:gap-8 ${TAMANO[g.id].lista}`}>
+            {g.patrocinadores.map((p) => (
+              <li key={p.nombre}>
+                <DorsalPatrocinador p={p} alto={TAMANO[g.id].logo} className={TAMANO[g.id].dorsal} />
+              </li>
+            ))}
+            {g.id === conLugar ? (
+              <li>
+                <a
+                  href={CORREO}
+                  className="flex size-full min-h-24 items-center justify-center rounded-[1.4em] border-[2.5px] border-dashed border-line-strong p-4 text-center font-bold text-fg-muted transition-colors hover:border-outline hover:bg-sand/40 hover:text-fg"
+                >
+                  Tu marca aquí
+                </a>
+              </li>
+            ) : null}
+          </ul>
         ))}
-        {/* Un solo recuadro libre, sin decir cuántos lugares quedan */}
-        {Array.from({ length: Math.min(1, platino.libres) }, (_, k) => (
-          <li key={`libre-${k}`}>
-            <a
-              href={CORREO}
-              className="flex h-full min-h-56 flex-col items-start justify-center gap-2 rounded-lg border-[2.5px] border-dashed border-line-strong p-7 transition-colors hover:border-outline hover:bg-sand/40"
-            >
-              <span className="text-small font-semibold text-fg-muted">{platino.nombre}</span>
-              <span className="titulo">Este lugar puede ser de tu marca</span>
-              <span className="text-fg-muted">Escríbenos y te contamos cómo sumarte.</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      {/* Oro, plata y bronce */}
-      <div className="mt-14 space-y-10">
-        {niveles
-          .filter((nivel) => nivel.patrocinadores.length > 0)
-          .map((nivel) => {
-            const id = nivel.id as keyof typeof ALTURA;
-            return (
-              <div key={nivel.id} className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-                <h3 className="subtitulo">{nivel.nombre}</h3>
-                <ul className={`grid gap-4 ${COLUMNAS[id]}`}>
-                  {nivel.patrocinadores.map((p) => (
-                    <li key={p.nombre}>
-                      <a
-                        href={p.url ?? CORREO}
-                        target={p.url ? '_blank' : undefined}
-                        rel="noopener"
-                        className={`flex size-full items-center justify-center rounded-lg bg-surface p-3 estampa-sm ${ALTURA[id]}`}
-                      >
-                        <LogoPatrocinador p={p} className="max-h-full max-w-[85%]" />
-                      </a>
-                    </li>
-                  ))}
-                  {/* Un solo lugar libre al final: invita sin llenar la página de recuadros vacíos */}
-                  {Array.from({ length: Math.min(1, nivel.libres) }, (_, k) => (
-                    <li key={k}>
-                      <a
-                        href={CORREO}
-                        className={`flex size-full items-center justify-center rounded-lg border-[2px] border-dashed border-line-strong text-small font-bold text-fg-muted transition-colors hover:border-outline hover:bg-sand/40 hover:text-fg ${ALTURA[id]}`}
-                      >
-                        Tu marca aquí
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
       </div>
 
       {/* Invitación a patrocinar, solo con datos verdaderos */}
