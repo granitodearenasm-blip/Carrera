@@ -1,7 +1,7 @@
 import { CONFIG, type NivelPatrocinio, type Patrocinador } from '../../config';
 
 export const NIVELES: { id: NivelPatrocinio; nombre: string }[] = [
-  { id: 'principal', nombre: 'Patrocinio principal' },
+  { id: 'platino', nombre: 'Platino' },
   { id: 'oro', nombre: 'Oro' },
   { id: 'plata', nombre: 'Plata' },
   { id: 'bronce', nombre: 'Bronce' },

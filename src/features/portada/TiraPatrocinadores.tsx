@@ -13,10 +13,10 @@ export function TiraPatrocinadores({ fondo = 'tema', className = '' }: { fondo?:
           <li key={p.nombre}>
             {p.url ? (
               <a href={p.url} target="_blank" rel="noopener" className="block rounded-sm">
-                <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'principal' ? 'h-9' : 'h-7'} />
+                <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'platino' ? 'h-9' : 'h-7'} />
               </a>
             ) : (
-              <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'principal' ? 'h-9' : 'h-7'} />
+              <LogoPatrocinador p={p} fondo={fondo} className={p.nivel === 'platino' ? 'h-9' : 'h-7'} />
             )}
           </li>
         ))}

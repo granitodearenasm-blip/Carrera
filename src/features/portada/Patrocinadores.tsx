@@ -9,12 +9,12 @@ import { LogoPatrocinador } from './LogoPatrocinador';
 import { agruparPatrocinadores } from './nivelesPatrocinio';
 
 const CORREO = `mailto:${EMAIL}?subject=Quiero%20patrocinar%20HANGUK%20RUN`;
-const ALTURA = { oro: 'h-28', plata: 'h-24', bronce: 'h-20' } as const;
+const ALTURA = { oro: 'h-32', plata: 'h-28', bronce: 'h-20' } as const;
 const COLUMNAS = { oro: 'sm:grid-cols-3', plata: 'grid-cols-2 sm:grid-cols-4', bronce: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' } as const;
 
 /** Los patrocinadores, en grande: sin ellos no hay carrera. Y la invitación a sumarse. */
 export function Patrocinadores() {
-  const [principal, ...niveles] = agruparPatrocinadores();
+  const [platino, ...niveles] = agruparPatrocinadores();
   return (
     <Seccion
       id="patrocinadores"
@@ -22,26 +22,26 @@ export function Patrocinadores() {
       titulo="Ellos hacen posible la carrera"
       entrada="Empresas y aliados que respaldan a la delegación. Cuando elijas dónde comprar o qué usar, acuérdate de quién nos apoyó."
     >
-      {/* Patrocinio principal: tarjetas grandes con logo, descripción y enlace */}
-      <ul className="mt-12 grid gap-6 lg:grid-cols-2">
-        {principal.patrocinadores.map((p) => (
+      {/* Platino: tarjetas grandes con logo, descripción y enlace */}
+      <ul className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {platino.patrocinadores.map((p) => (
           <li key={p.nombre}>
             <Card className="flex h-full flex-col gap-5 p-7 sm:p-9" look="estampa">
-              <p className="text-small font-semibold text-fg-muted">{principal.nombre}</p>
-              <LogoPatrocinador p={p} className="h-14 w-auto self-start sm:h-16" />
+              <p className="text-small font-semibold text-fg-muted">{platino.nombre}</p>
+              <LogoPatrocinador p={p} className="h-20 w-auto max-w-full self-start sm:h-24" />
               {p.descripcion ? <p className="text-lead">{p.descripcion}</p> : null}
-              {p.url ? <Button label={`Conoce ${p.nombre}`} icon={ExternalLink} iconPosition="end" variant="secondary" href={p.url} className="mt-auto self-start" /> : null}
+              {p.url ? <Button label="Conócelos" icon={ExternalLink} iconPosition="end" variant="secondary" href={p.url} className="mt-auto self-start" /> : null}
             </Card>
           </li>
         ))}
         {/* Un solo recuadro libre, sin decir cuántos lugares quedan */}
-        {Array.from({ length: Math.min(1, principal.libres) }, (_, k) => (
+        {Array.from({ length: Math.min(1, platino.libres) }, (_, k) => (
           <li key={`libre-${k}`}>
             <a
               href={CORREO}
               className="flex h-full min-h-56 flex-col items-start justify-center gap-2 rounded-lg border-[2.5px] border-dashed border-line-strong p-7 transition-colors hover:border-outline hover:bg-sand/40"
             >
-              <span className="text-small font-semibold text-fg-muted">{principal.nombre}</span>
+              <span className="text-small font-semibold text-fg-muted">{platino.nombre}</span>
               <span className="titulo">Este lugar puede ser de tu marca</span>
               <span className="text-fg-muted">Escríbenos y te contamos cómo sumarte.</span>
             </a>
@@ -65,7 +65,7 @@ export function Patrocinadores() {
                         href={p.url ?? CORREO}
                         target={p.url ? '_blank' : undefined}
                         rel="noopener"
-                        className={`flex size-full items-center justify-center rounded-lg bg-surface p-4 estampa-sm ${ALTURA[id]}`}
+                        className={`flex size-full items-center justify-center rounded-lg bg-surface p-3 estampa-sm ${ALTURA[id]}`}
                       >
                         <LogoPatrocinador p={p} className="max-h-full max-w-[85%]" />
                       </a>

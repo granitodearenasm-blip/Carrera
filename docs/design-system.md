@@ -22,7 +22,7 @@ En el orden en que alguien decide inscribirse (patrón "Event Landing" de `ui-ux
 3. **Por qué corremos**: quiénes, a dónde y qué regresa; transparencia de los fondos.
 4. **La sede**: agradecimiento al museo y a la Fundación (la sección más amplia), historia, visita, "Cuidemos la casa" y cómo llegar.
 5. **La carrera**: distancias, mapa de la ruta, fechas, kit y premios.
-6. **Patrocinadores**: principales en grande, niveles con logos y la invitación a patrocinar. Los logos se repiten en el pie y en la confirmación.
+6. **Patrocinadores**: platino en grande (va primero), luego oro, plata y bronce con logos y la invitación a patrocinar. Los logos se repiten en el pie y en la confirmación.
 7. **Quién organiza**: Granito de Arena, con datos y proyectos.
 8. **Inscríbete**: "Así de fácil", qué incluye y el asistente.
 9. **Preguntas frecuentes** y pie con reglamento y aviso de privacidad.
