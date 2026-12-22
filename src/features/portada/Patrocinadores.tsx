@@ -13,7 +13,8 @@ const TAMANO = {
   platino: { lista: 'sm:grid-cols-2 lg:grid-cols-3', dorsal: 'text-[15px] sm:text-[16px]', logo: 'h-24 sm:h-28' },
   oro: { lista: 'sm:grid-cols-2 lg:grid-cols-3', dorsal: 'text-[13px]', logo: 'h-20' },
   plata: { lista: 'grid-cols-2 lg:grid-cols-4', dorsal: 'text-[10px] sm:text-[12px]', logo: 'h-14 sm:h-16' },
-  bronce: { lista: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6', dorsal: 'text-[9px]', logo: 'h-10' },
+  // Bronce: dorsal más angosto que plata, pero con alto suficiente para logos redondos o con letra fina (40 px no se leían)
+  bronce: { lista: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5', dorsal: 'text-[10px]', logo: 'h-20' },
 } as const;
 
 /** Los patrocinadores, en grande: sin ellos no hay carrera. Y la invitación a sumarse. */
