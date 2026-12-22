@@ -6,6 +6,7 @@ import { Badge } from '../../shared/ui/Badge';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
 import { Seccion } from '../layout/Seccion';
+import { LogoPatrocinador } from './LogoPatrocinador';
 
 const { sede } = CONFIG;
 const BUSQUEDA = encodeURIComponent('Museo Hacienda de San Cristóbal Polaxtla, San Martín Texmelucan, Puebla');
@@ -55,7 +56,13 @@ export function Sede() {
         <Badge tone="accent" className="mt-6">
           Sujeta a autorización del museo
         </Badge>
-      ) : null}
+      ) : (
+        // La fundación, dueña de la casa, en grande: es la anfitriona de la carrera
+        <div className="mt-10 grid gap-5 rounded-xl border-[3px] border-accent p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+          <p className="text-label text-on-ink-muted lg:col-span-3">Nuestra anfitriona</p>
+          <LogoPatrocinador p={{ nombre: `Logo de la ${sede.fundacion}`, nivel: 'platino', logo: sede.logoFundacion }} className="h-28 w-full text-on-ink sm:h-40 lg:col-span-9" />
+        </div>
+      )}
 
       {principal ? (
         <ul className="mt-12 grid gap-4 lg:grid-cols-12">

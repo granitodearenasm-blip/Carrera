@@ -73,7 +73,7 @@ export const CONFIG = {
   sede: {
     nombre: 'Museo Hacienda San Cristóbal Polaxtla',
     fundacion: 'Fundación Cultural Antonio Haghenbeck y de la Lama',
-    // ✏️ Logo de la fundación (public/img/patrocinadores/, fondo transparente): se muestra en grande junto a quien organiza.
+    // ✏️ Logo de la fundación (public/img/patrocinadores/, fondo transparente): se muestra en grande en la sección de la sede.
     logoFundacion: 'fundacion-haghenbeck.webp',
     autorizada: true,
     lat: 19.272663,
