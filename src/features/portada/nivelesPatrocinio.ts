@@ -13,7 +13,8 @@ export type GrupoPatrocinio = { id: NivelPatrocinio; nombre: string; patrocinado
 export function agruparPatrocinadores(lista: Patrocinador[] = CONFIG.patrocinadores, lugares = CONFIG.patrocinio.lugares): GrupoPatrocinio[] {
   return NIVELES.map(({ id, nombre }) => {
     const patrocinadores = lista.filter((p) => p.nivel === id);
-    return { id, nombre, patrocinadores, libres: Math.max(0, (lugares[id] ?? 0) - patrocinadores.length) };
+    const ocupados = patrocinadores.filter((p) => !p.fueraDeCupo).length;
+    return { id, nombre, patrocinadores, libres: Math.max(0, (lugares[id] ?? 0) - ocupados) };
   });
 }
 

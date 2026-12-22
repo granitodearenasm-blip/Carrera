@@ -1,9 +1,12 @@
 import { Baby, BookOpen, HandHeart, Mail, Recycle } from 'lucide-react';
-import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '../../config';
+import { CONFIG, EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '../../config';
 import { img } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { Seccion } from '../layout/Seccion';
+import { LogoPatrocinador } from './LogoPatrocinador';
+
+const { sede } = CONFIG;
 
 // ✏️ Proyectos de Granito de Arena que ya están en marcha
 const PROYECTOS = [
@@ -60,6 +63,18 @@ export function Organizador() {
           </div>
         </div>
       </div>
+
+      {/* La fundación que nos presta la hacienda, con el mismo peso que quien organiza */}
+      <Card className="mt-16 grid gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-5">
+          <p className="text-label text-fg-muted">De la mano de</p>
+          <p className="mt-2 font-display text-[1.6rem] leading-tight font-semibold sm:text-[2rem]">{sede.fundacion}</p>
+          <p className="mt-3 max-w-prose text-fg-muted">Nos abre las puertas del {sede.nombre}, su casa museo, para la salida y la meta de HANGUK RUN.</p>
+        </div>
+        <div className="lg:col-span-7">
+          <LogoPatrocinador p={{ nombre: `Logo de la ${sede.fundacion}`, nivel: 'platino', logo: sede.logoFundacion }} className="h-28 w-full text-fg sm:h-40" />
+        </div>
+      </Card>
 
       <h3 className="mt-20 subtitulo">Lo que ya hacemos todo el año</h3>
       <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

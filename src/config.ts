@@ -73,6 +73,8 @@ export const CONFIG = {
   sede: {
     nombre: 'Museo Hacienda San Cristóbal Polaxtla',
     fundacion: 'Fundación Cultural Antonio Haghenbeck y de la Lama',
+    // ✏️ Logo de la fundación (public/img/patrocinadores/, fondo transparente): se muestra en grande junto a quien organiza.
+    logoFundacion: 'fundacion-haghenbeck.webp',
     autorizada: true,
     lat: 19.272663,
     lng: -98.437736,
@@ -88,6 +90,7 @@ export const CONFIG = {
   /* 🤝 PATROCINADORES
      nivel: 'platino' (logo más grande, va primero), 'oro', 'plata' o 'bronce'.
      logo: archivo en public/img/patrocinadores/ con fondo transparente; se muestra en un solo color (silueta), sobre un dorsal marino.
+     fueraDeCupo: true para un plan especial que se ve como su nivel pero no le quita lugar.
      Si un nivel tiene lugar libre se muestra UN recuadro "Tu marca aquí" (nunca cuántos quedan). */
   patrocinadores: [
     {
@@ -106,10 +109,12 @@ export const CONFIG = {
       nombre: 'Colegio Renacimiento',
       nivel: 'platino',
       logo: 'colegio-renacimiento.webp',
-      url: 'http://crenacimiento.mx/',
+      url: 'https://www.facebook.com/share/1K9ey9Enku/',
     },
     { nombre: 'Ferchis', nivel: 'plata', logo: 'ferchis-rosa.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
     { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma-logo.png', url: 'https://www.instagram.com/monokroma_sm/' },
+    // Plan especial de patrocinio: se muestra como Plata, pero no ocupa uno de sus lugares
+    { nombre: 'Rescate Táctico', nivel: 'plata', logo: 'rescate-tactico.webp', url: 'https://www.tiktok.com/@rescate.tactico', fueraDeCupo: true },
   ] as Patrocinador[],
 
   patrocinio: {
@@ -136,7 +141,7 @@ export const CONFIG = {
 /* ======================== FIN DE CONFIGURACIÓN ======================== */
 
 export type NivelPatrocinio = 'platino' | 'oro' | 'plata' | 'bronce';
-export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; url?: string };
+export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; url?: string; fueraDeCupo?: boolean };
 
 export const EMAIL = 'granitodearena.sm@gmail.com';
 export const INSTAGRAM_URL = 'https://www.instagram.com/granitodearena.sm/';

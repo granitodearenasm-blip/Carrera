@@ -20,6 +20,12 @@ describe('patrocinadores', () => {
     expect(g[0].libres).toBe(0);
   });
 
+  it('un plan especial se muestra en su nivel sin quitarle lugar', () => {
+    const g = agruparPatrocinadores([...lista, { ...p('Especial', 'plata'), fueraDeCupo: true }], lugares);
+    expect(g[2].patrocinadores.map((x) => x.nombre)).toEqual(['Especial']);
+    expect(g[2].libres).toBe(4);
+  });
+
   it('ordena la tira del nivel más alto al más bajo', () => {
     expect(patrocinadoresEnOrden(lista).map((x) => x.nombre)).toEqual(['Trellum', 'Ferretería', 'Café', 'Panadería']);
   });
