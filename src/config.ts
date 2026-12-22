@@ -115,6 +115,7 @@ export const CONFIG = {
     { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma-logo.png', url: 'https://www.instagram.com/monokroma_sm/' },
     // Plan especial de patrocinio: se muestra como Plata, pero no ocupa uno de sus lugares
     { nombre: 'Rescate Táctico', nivel: 'plata', logo: 'rescate-tactico.webp', url: 'https://www.tiktok.com/@rescate.tactico', fueraDeCupo: true },
+    { nombre: 'Distribuidora CIPP', nivel: 'bronce', logo: 'cipp.webp', url: 'https://www.facebook.com/share/19ZynLA1rw/' },
   ] as Patrocinador[],
 
   patrocinio: {
