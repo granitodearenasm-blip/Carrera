@@ -1,128 +1,131 @@
-import { Pendiente } from '../layout/Seccion';
+import { useState } from 'react';
+import { Chip } from '../../shared/ui/Chip';
+import { AGUA, CALLES, LIENZO, SALIDA, TRAZOS } from './rutasMapa';
 
-/*
- * ✏️ Trazo APROXIMADO de la ruta de 10 km, simplificado del mapa que compartió el organizador.
- * Coordenadas en un lienzo de 1340 × 830 (no son geográficas). Cuando el trazo sea definitivo,
- * cambia los puntos y quita el aviso.
- */
-const RUTA_10K: [number, number][] = [
-  [826, 222],
-  [760, 238],
-  [765, 182],
-  [690, 174],
-  [565, 166],
-  [545, 190],
-  [500, 192],
-  [380, 206],
-  [236, 222],
-  [214, 236],
-  [140, 226],
-  [76, 142],
-  [128, 238],
-  [198, 348],
-  [262, 412],
-  [330, 470],
-  [420, 494],
-  [700, 550],
-  [860, 566],
-  [1000, 596],
-  [1186, 650],
+type Km = 3 | 5 | 10;
+
+// Cada distancia con su color; la de 10 va abajo y más gruesa para que las tres se vean donde comparten calle
+const RUTAS: { km: Km; color: string; ancho: number; nombre: string }[] = [
+  { km: 10, color: 'var(--color-accent)', ancho: 13, nombre: '10 km' },
+  { km: 5, color: 'var(--color-info)', ancho: 8, nombre: '5 km' },
+  { km: 3, color: 'var(--color-accent-soft)', ancho: 4, nombre: '3 km' },
 ];
 
-// Calles de referencia (decorativas, para ubicarse)
-const CALLES = ['M0 120 L330 0', 'M640 0 L1340 360', 'M1120 0 L1180 830', 'M330 830 L560 220 L1000 120', 'M0 520 L1340 600', 'M600 830 L640 300', 'M760 830 L760 230'];
+// Nombres de calle sobre el mapa: posición, giro y texto
+const ETIQUETAS: { x: number; y: number; giro: number; texto: string }[] = [
+  { x: 300, y: 108, giro: -4, texto: 'Al Moral' },
+  { x: 560, y: 70, giro: 3, texto: 'Reforma Pte.' },
+  { x: 470, y: 470, giro: 11.5, texto: 'Periférico Arco Sur' },
+];
 
-const puntos = RUTA_10K.map(([x, y]) => `${x},${y}`).join(' ');
-const [salida] = RUTA_10K;
-const extremo = RUTA_10K[RUTA_10K.length - 1];
+const CONTORNO = 'var(--color-outline)';
 
-/** Mapa simplificado del recorrido de 10 km, con la salida y la meta en la hacienda. */
+/** Gota de agua sobre un círculo azul, centrada en (x, y). */
+function PuntoAgua({ x, y, pasan }: { x: number; y: number; pasan: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <title>Agua: {pasan}</title>
+      <circle r="17" fill="var(--color-surface)" stroke={CONTORNO} strokeWidth="4" />
+      <path d="M0 -10 C6 -2 8 2 8 5 a8 8 0 0 1 -16 0 C-8 2 -6 -2 0 -10Z" fill="var(--color-info)" />
+    </g>
+  );
+}
+
+/** Mapa de las tres rutas sobre las calles de El Moral, con la salida, la meta y los puntos de agua. */
 export function MapaRuta() {
+  const [solo, setSolo] = useState<Km | null>(null);
+  const visible = (km: Km) => solo === null || solo === km;
+
   return (
     <figure className="overflow-hidden rounded-xl bg-surface estampa">
-      <svg viewBox="0 0 1340 830" role="img" aria-labelledby="mapa-ruta-titulo" className="block h-auto w-full bg-sunken">
-        <title id="mapa-ruta-titulo">
-          Trazo aproximado de la ruta de 10 km: sale del Museo Hacienda, va por Reforma Oriente y Al Moral hacia el poniente, baja por el libramiento y sigue hacia el oriente hasta
-          la Avenida México.
-        </title>
-        {CALLES.map((d) => (
-          <path key={d} d={d} fill="none" stroke="var(--color-line)" strokeWidth="14" strokeLinecap="round" />
+      <div className="flex flex-wrap items-center gap-2 border-b-[2px] border-line p-4 sm:px-6" role="group" aria-label="Ver una distancia">
+        <Chip pressed={solo === null} onPress={() => setSolo(null)}>
+          Todas
+        </Chip>
+        {[...RUTAS].reverse().map((r) => (
+          <Chip key={r.km} pressed={solo === r.km} onPress={() => setSolo(solo === r.km ? null : r.km)}>
+            <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-5 rounded-pill border border-outline" style={{ background: r.color }} />
+            {r.nombre}
+          </Chip>
         ))}
-        {/* Contorno café y trazo amarillo, como el resto de las estampas */}
-        <polyline points={puntos} fill="none" stroke="var(--color-outline)" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-        <polyline points={puntos} fill="none" stroke="var(--color-accent)" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
-        <polyline points={puntos} fill="none" stroke="var(--color-outline)" strokeWidth="3" strokeDasharray="2 22" strokeLinecap="round" />
+      </div>
 
-        {/* Extremo de la ruta (Av. México) */}
-        <circle cx={extremo[0]} cy={extremo[1]} r="20" fill="var(--color-info)" stroke="var(--color-outline)" strokeWidth="6" />
-        <text
-          x={extremo[0] - 10}
-          y={extremo[1] + 70}
-          textAnchor="end"
-          fontFamily="Nunito Sans, sans-serif"
-          fontWeight="800"
-          fontSize="40"
-          fill="var(--color-fg)"
-          paintOrder="stroke"
-          stroke="var(--color-sunken)"
-          strokeWidth="12"
-          strokeLinejoin="round"
-        >
-          Av. México
-        </text>
+      <svg viewBox={`0 0 ${LIENZO.ancho} ${LIENZO.alto}`} role="img" aria-labelledby="mapa-ruta-titulo" className="block h-auto w-full">
+        <title id="mapa-ruta-titulo">
+          Mapa de las rutas. Las tres salen del Museo Hacienda por Reforma Poniente hacia Al Moral. La de 3 km da la vuelta en Al Moral y regresa por las mismas calles. La de 5 km
+          recorre un tramo del Periférico Arco Sur, con dos retornos, y regresa por Al Moral. La de 10 km recorre el Periférico Arco Sur de un extremo a otro y regresa por Al
+          Moral.
+        </title>
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={CALLES.rios} stroke="var(--color-info-soft)" strokeWidth="4" />
+          <path d={CALLES.menores} stroke="var(--color-line)" strokeWidth="3" />
+          <path d={CALLES.medias} stroke="var(--color-line)" strokeWidth="6" />
+          <path d={CALLES.mayores} stroke="var(--color-line)" strokeWidth="10" />
+          {RUTAS.map((r) => (
+            <g key={r.km} className={`transition-opacity duration-(--duration-base) ${visible(r.km) ? '' : 'opacity-15'}`}>
+              <path d={TRAZOS[r.km]} stroke={CONTORNO} strokeWidth={r.ancho + 6} />
+              <path d={TRAZOS[r.km]} stroke={r.color} strokeWidth={r.ancho} />
+            </g>
+          ))}
+        </g>
+
+        {ETIQUETAS.map((e) => (
+          <text
+            key={e.texto}
+            x={e.x}
+            y={e.y}
+            transform={`rotate(${e.giro} ${e.x} ${e.y})`}
+            textAnchor="middle"
+            className="font-display"
+            fontSize="26"
+            fontWeight="700"
+            fill="var(--color-fg-muted)"
+            paintOrder="stroke"
+            stroke="var(--color-surface)"
+            strokeWidth="7"
+            strokeLinejoin="round"
+          >
+            {e.texto}
+          </text>
+        ))}
+
+        {AGUA.map((a) => (
+          <PuntoAgua key={a.pasan} x={a.punto[0]} y={a.punto[1]} pasan={a.pasan} />
+        ))}
 
         {/* Salida y meta: la hacienda */}
-        <circle cx={salida[0]} cy={salida[1]} r="30" fill="var(--color-danger)" stroke="var(--color-outline)" strokeWidth="7" />
-        <path
-          d={`M${salida[0] - 8} ${salida[1] + 12} V${salida[1] - 16} L${salida[0] + 12} ${salida[1] - 9} L${salida[0] - 8} ${salida[1] - 2}`}
-          fill="#fff"
-          stroke="#fff"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <g transform={`translate(${salida[0] + 46} ${salida[1] - 30})`}>
-          <rect width="430" height="104" rx="20" fill="var(--color-surface)" stroke="var(--color-outline)" strokeWidth="6" />
-          <text x="24" y="46" fontFamily="Nunito Sans, sans-serif" fontWeight="800" fontSize="40" fill="var(--color-fg)">
-            Salida y meta
-          </text>
-          <text x="24" y="84" fontFamily="Nunito Sans, sans-serif" fontWeight="600" fontSize="29" fill="var(--color-fg-muted)">
-            Museo Hacienda Polaxtla
-          </text>
+        <g transform={`translate(${SALIDA[0]} ${SALIDA[1]})`}>
+          <circle r="22" fill="var(--color-accent)" stroke={CONTORNO} strokeWidth="5" />
+          <path d="M-6 10 V-12 L9 -6 L-6 0" fill="var(--color-on-accent)" stroke="var(--color-on-accent)" strokeWidth="3" strokeLinejoin="round" />
+          {/* En celular el letrero no se alcanza a leer: ahí lo dice la leyenda */}
+          <g transform="translate(34 -26)" className="max-sm:hidden">
+            <rect width="210" height="58" fill="var(--color-surface)" stroke={CONTORNO} strokeWidth="4" />
+            <text x="14" y="25" className="font-display" fontSize="20" fontWeight="900" fill="var(--color-fg)">
+              SALIDA Y META
+            </text>
+            <text x="14" y="47" className="font-display" fontSize="16" fontWeight="600" fill="var(--color-fg-muted)">
+              Museo Hacienda Polaxtla
+            </text>
+          </g>
         </g>
-        <text
-          x="110"
-          y="78"
-          fontFamily="Nunito Sans, sans-serif"
-          fontWeight="700"
-          fontSize="36"
-          fill="var(--color-fg-muted)"
-          paintOrder="stroke"
-          stroke="var(--color-sunken)"
-          strokeWidth="12"
-          strokeLinejoin="round"
-        >
-          Reforma Oriente y Al Moral
-        </text>
-        <text
-          x="280"
-          y="650"
-          fontFamily="Nunito Sans, sans-serif"
-          fontWeight="700"
-          fontSize="36"
-          fill="var(--color-fg-muted)"
-          paintOrder="stroke"
-          stroke="var(--color-sunken)"
-          strokeWidth="12"
-          strokeLinejoin="round"
-        >
-          Libramiento
-        </text>
       </svg>
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4 text-small text-fg-muted sm:px-6">
-        <span>
-          <strong className="text-fg">Ruta de 10 km, trazo aproximado.</strong> Calles de El Moral, en San Martín Texmelucan.
+
+      <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-[2px] border-line p-4 text-small text-fg-muted sm:px-6">
+        <span className="flex items-center gap-2 sm:hidden">
+          <svg viewBox="-24 -24 48 48" aria-hidden="true" className="size-6">
+            <circle r="22" fill="var(--color-accent)" stroke={CONTORNO} strokeWidth="5" />
+            <path d="M-6 10 V-12 L9 -6 L-6 0" fill="var(--color-on-accent)" stroke="var(--color-on-accent)" strokeWidth="3" strokeLinejoin="round" />
+          </svg>
+          Salida y meta: Museo Hacienda Polaxtla
         </span>
-        <Pendiente>trazo definitivo y rutas de 3 y 5 km</Pendiente>
+        <span className="flex items-center gap-2">
+          <svg viewBox="-20 -20 40 40" aria-hidden="true" className="size-6">
+            <circle r="17" fill="var(--color-surface)" stroke={CONTORNO} strokeWidth="4" />
+            <path d="M0 -10 C6 -2 8 2 8 5 a8 8 0 0 1 -16 0 C-8 2 -6 -2 0 -10Z" fill="var(--color-info)" />
+          </svg>
+          Punto de agua (también en la meta)
+        </span>
+        <span className="text-[0.8rem]">Calles: © colaboradores de OpenStreetMap</span>
       </figcaption>
     </figure>
   );

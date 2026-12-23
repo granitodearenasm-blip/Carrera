@@ -5,17 +5,33 @@ import { Card } from '../../shared/ui/Card';
 // ✏️ Distancias, salidas y para quién es cada una. Los puntos de hidratación (solo agua) son km del recorrido.
 // Las rutas comparten camino (la de 10 pasa por la de 5 y la de 5 por la de 3), así que comparten también los puntos.
 // Con un solo punto se dibuja la gota pero no se escribe el km: es aproximado hasta tener la ruta definitiva.
-// calles: por dónde va la ruta; vacío = se anunciará por etapas (no se muestra el trazo todavía).
+// calles: por dónde va la ruta (el trazo está en rutasMapa.ts).
 const DISTANCIAS = [
-  { km: 3, ruta: 'Ruta Jeju', ko: '제주', salida: '7:30', hidratacion: [2.5], calles: '', para: 'Ideal si vas empezando o si corres con tu familia.' },
-  { km: 5, ruta: 'Ruta Seúl', ko: '서울', salida: '7:15', hidratacion: [2.5], calles: '', para: 'Un reto cómodo si ya trotas de vez en cuando.' },
+  {
+    km: 3,
+    ruta: 'Ruta Jeju',
+    ko: '제주',
+    salida: '7:25',
+    hidratacion: [2.5],
+    calles: 'Reforma Pte. y Al Moral, ida y vuelta.',
+    para: 'Ideal si vas empezando o si corres con tu familia.',
+  },
+  {
+    km: 5,
+    ruta: 'Ruta Seúl',
+    ko: '서울',
+    salida: '7:15',
+    hidratacion: [2.5],
+    calles: 'Reforma Pte., Al Moral y un tramo del Periférico Arco Sur, con dos retornos; regresas por Al Moral.',
+    para: 'Un reto cómodo si ya trotas de vez en cuando.',
+  },
   {
     km: 10,
     ruta: 'Ruta Busan',
     ko: '부산',
     salida: '7:00',
     hidratacion: [2.5, 5, 7.5],
-    calles: '',
+    calles: 'Reforma Pte., Al Moral y el Periférico Arco Sur de un extremo a otro; regresas por Al Moral.',
     para: 'Para quienes ya entrenan y quieren medir su marca.',
   },
 ];
@@ -51,7 +67,7 @@ export function Distancias() {
             </div>
 
             <p className="mt-4 text-small">
-              <strong>Por dónde:</strong> {d.calles || <span className="text-fg-muted">la ruta se anunciará por etapas.</span>}
+              <strong>Por dónde:</strong> {d.calles}
             </p>
             <ul className="mt-3 space-y-2 text-small">
               {/* El texto va en un solo <span>: suelto, cada pedazo sería un hijo del flex y se separaría */}

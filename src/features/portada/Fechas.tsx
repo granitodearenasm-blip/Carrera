@@ -26,7 +26,7 @@ const HITOS: Hito[] = [
     fecha: fechaCorta(SALIDA).replace(/ \d{4}$/, ''),
     titulo: '¡A correr!',
     ko: '화이팅!',
-    texto: 'Salen los 10 km a las 7:00, los 5 km a las 7:15 y los 3 km a las 7:30.',
+    texto: 'Salen los 10 km a las 7:00, los 5 km a las 7:15 y los 3 km a las 7:25.',
     tono: 'salida',
   },
   { fecha: 'abr 2027', titulo: 'Rumbo a Corea', ko: '한국으로', texto: 'La delegación viaja al encuentro internacional.', tono: 'corea' },
