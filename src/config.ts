@@ -39,6 +39,21 @@ export const CONFIG = {
   // Para activarlo, por ejemplo: [{ desde: 5, porcentaje: 10 }, { desde: 10, porcentaje: 15 }]
   descuentosGrupo: [] as { desde: number; porcentaje: number }[],
 
+  /* 📝 CARTA RESPONSIVA (consentimiento informado y uso de imagen)
+     Cada corredor la acepta al inscribirse y la base de datos guarda cuándo y qué versión.
+     👉 Si cambias el texto, cambia también la versión (por ejemplo, la fecha del cambio) y la de la
+        base de datos: update public.ajustes set version_responsiva = '…'; en el SQL Editor.
+        Mientras no coincidan, nadie se puede inscribir. */
+  responsiva: {
+    version: '2026-12-22',
+    declaraciones: [
+      'Estoy en buen estado de salud y en condiciones físicas para correr la distancia que elegí. Tengo la condición para hacer ejercicio y no tengo restricciones médicas que me lo impidan.',
+      'Participo de forma voluntaria y bajo mi propio riesgo. Conozco los riesgos de una carrera en la calle (caídas, lesiones, deshidratación, problemas del corazón) y me detendré si me siento mal.',
+      'Deslindo de toda responsabilidad al comité organizador, a Granito de Arena, a la sede, a los patrocinadores y a las autoridades por cualquier lesión, accidente o daño que sufra antes, durante o después del evento.',
+      'Autorizo, sin pago de por medio, el uso de mi imagen en fotos y videos del evento para las publicaciones de los organizadores y patrocinadores: redes sociales, sitio web y material de difusión.',
+    ],
+  },
+
   /* 💳 PAGO: por transferencia o en efectivo (sin tarjeta)
      Al inscribirse, la persona ve esta cuenta con su folio como concepto. Después reporta su pago en
      /mi-inscripcion y un organizador lo marca como pagado en el panel al revisarlo.

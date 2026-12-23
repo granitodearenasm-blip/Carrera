@@ -6,7 +6,8 @@ import { pesos, soloDigitos } from '../../shared/format';
 import type { Corredor, Inscripcion } from './store';
 
 export type Contacto = { grupo: string; responsable: string; correo: string; telefono: string };
-export type DatosCorredor = Omit<Corredor, 'numero' | 'correo' | 'telefono'>;
+// La casilla de la carta responsiva no es un campo del paso 3: se marca en el paso 4
+export type DatosCorredor = Omit<Corredor, 'numero' | 'correo' | 'telefono' | 'aceptaResponsiva'>;
 
 export const CONTACTO_VACIO: Contacto = { grupo: '', responsable: '', correo: '', telefono: '' };
 export const CORREDOR_VACIO: DatosCorredor = { nombre: '', edad: '', sexo: '', categoria: '', talla: '', emergenciaNombre: '', emergenciaTelefono: '' };

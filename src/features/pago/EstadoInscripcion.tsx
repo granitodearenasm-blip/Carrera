@@ -64,7 +64,7 @@ export function EstadoInscripcion({ e, correo, alReportar }: { e: Estado; correo
         <>
           {!r ? (
             <>
-              {e.pagarAntesDe < HOY ? <Alerta>Tu plazo ya venció. Paga lo antes posible: tus números pueden liberarse para otra persona.</Alerta> : null}
+              {e.pagarAntesDe < HOY ? <Alerta>Tu plazo ya venció: si no nos avisas de tu pago, tus números se liberan en automático para otra persona.</Alerta> : null}
               <DatosCuenta folio={e.folio} />
             </>
           ) : null}

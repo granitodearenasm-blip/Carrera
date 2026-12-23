@@ -30,7 +30,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Qué pasa si no pago a tiempo?',
-    respuesta: `Si no recibimos tu pago en ${dias} días, el número puede liberarse para otra persona. Si necesitas más tiempo, escríbenos antes de que venza el plazo.`,
+    respuesta: `Si en ${dias} días no recibimos tu pago ni tu aviso de pago en «Mi inscripción», el número se libera en automático para otra persona. Si necesitas más tiempo, escríbenos antes de que venza el plazo.`,
   },
   {
     pregunta: '¿Pueden correr menores de edad?',
@@ -52,7 +52,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Por dónde es la ruta?',
-    respuesta: `Todas las distancias salen y llegan al ${CONFIG.sede.nombre} y recorren las calles de El Moral. Iremos anunciando el recorrido por etapas en nuestras redes. La ruta estará marcada y habrá personal de apoyo.`,
+    respuesta: `Todas las distancias salen y llegan al ${CONFIG.sede.nombre} y recorren las calles de El Moral: Reforma Poniente, Al Moral y, en 5 y 10 km, el Periférico Arco Sur. El mapa está en la sección «La carrera». La ruta estará marcada y habrá personal de apoyo.`,
   },
   {
     pregunta: '¿Cómo llego y dónde me estaciono?',

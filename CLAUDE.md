@@ -46,7 +46,7 @@ Sitio de la carrera con causa de Granito de Arena (3K, 5K y 10K, 7 feb 2027): po
 - Nada de utilidades duplicadas: buscar primero en `src/shared/`.
 - Colores solo con clases semánticas de tokens (`bg-surface`, `text-fg`, `bg-accent`…); un solo botón principal por pantalla; el modo oscuro lo resuelven los tokens.
 - Toda escritura pública pasa por funciones RPC de Supabase (`apartar_numero`, `soltar_numero`, `confirmar_inscripcion`, `reportar_pago`); el total lo calcula la base de datos, nunca se confía en el precio que manda la página.
-- Si cambia precio, rango de números, reservados o minutos de apartado en `config.ts`, cambiar también la tabla `ajustes` (nueva migración).
+- Si cambia precio, rango de números, reservados, minutos de apartado o la versión de la carta responsiva (`CONFIG.responsiva`) en `config.ts`, cambiar también la tabla `ajustes` (nueva migración).
 - Migraciones de `supabase/migrations/`: las ejecuta el dueño a mano, en orden. Cada una nueva va también en `docs/data-model.md` y se comprueba con `npm run check:db`.
 - Datos personales (inscripciones, corredores) solo los leen los organizadores (`es_organizador()`); nunca exponerlos en tablas o vistas públicas.
 - Textos marcados `[POR CONFIRMAR]` o `<Pendiente>`: no inventar el dato, dejarlo pendiente.

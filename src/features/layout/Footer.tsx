@@ -115,10 +115,15 @@ function Reglamento() {
         <li>Los premios son solo en efectivo (bolsa total de $15,000 para 18 ganadores) y se entregan con identificación oficial.</li>
       </ol>
       <h3 className="mt-7 subtitulo">Carta responsiva</h3>
-      <p className="mt-2 text-fg">
-        Declaro que estoy en condiciones físicas y de salud adecuadas para participar en HANGUK RUN. Participo de forma voluntaria y bajo mi propio riesgo, y libero al comité
-        organizador, patrocinadores y autoridades de cualquier responsabilidad por lesiones o daños antes, durante o después del evento. Autorizo el uso de mi imagen en fotos y
-        videos del evento.
+      <p className="mt-2 text-fg">Al inscribirme en HANGUK RUN declaro que:</p>
+      <ul className="mt-2 list-disc space-y-2 pl-5 text-fg">
+        {CONFIG.responsiva.declaraciones.map((d) => (
+          <li key={d}>{d}</li>
+        ))}
+      </ul>
+      <p className="mt-3 text-small text-fg-muted">
+        Cada corredor la acepta al inscribirse. Los menores de 18 años la firman también, junto con su madre, padre o tutor, el día de la entrega de kits. Versión{' '}
+        {CONFIG.responsiva.version}.
       </p>
       <Button label="Entendido" fullWidth className="mt-7" onPress={() => setOpen(false)} />
     </Dialog>

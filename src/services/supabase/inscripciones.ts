@@ -12,6 +12,8 @@ export type CorredorEnvio = {
   talla: string;
   emergenciaNombre: string;
   emergenciaTelefono: string;
+  /** Este corredor marcó que acepta la carta responsiva (la base rechaza la inscripción si alguno no) */
+  aceptaResponsiva: boolean;
 };
 
 export type InscripcionEnvio = {
@@ -19,6 +21,8 @@ export type InscripcionEnvio = {
   responsable?: string;
   correo: string;
   telefono: string;
+  /** Versión del texto que vio la persona; debe ser la vigente en `ajustes` */
+  versionResponsiva: string;
   corredores: CorredorEnvio[];
 };
 

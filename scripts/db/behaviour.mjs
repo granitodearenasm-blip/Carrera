@@ -47,10 +47,11 @@ const corredor = (numero, extra = {}) => ({
   talla: 'M',
   emergenciaNombre: 'Luis López',
   emergenciaTelefono: '2221234567',
+  aceptaResponsiva: true,
   ...extra,
 });
 const inscripcion = (corredores, extra = {}) =>
-  `select * from public.confirmar_inscripcion('${JSON.stringify({ correo: 'ana@example.com', telefono: '2227654321', corredores, ...extra }).replace(/'/g, "''")}'::jsonb)`;
+  `select * from public.confirmar_inscripcion('${JSON.stringify({ correo: 'ana@example.com', telefono: '2227654321', versionResponsiva: '2026-12-22', corredores, ...extra }).replace(/'/g, "''")}'::jsonb)`;
 
 console.log('— Lectura pública');
 await espera('sin sesión se leen los ajustes', null, 'select precio from public.ajustes', true, (r) => r.rows[0].precio === 350);
@@ -97,6 +98,27 @@ await espera(
   false,
   (r) => r.detail === '10',
 );
+await espera(
+  'si un corredor del grupo no aceptó la carta responsiva, no se guarda nada',
+  ANA,
+  inscripcion([corredor(20), corredor(21, { aceptaResponsiva: false })], { grupo: 'Las Ardillas', responsable: 'Ana López' }),
+  false,
+  (r) => r.detail === 'responsiva',
+);
+await espera(
+  'sin aceptación (campo ausente) tampoco',
+  ANA,
+  inscripcion([corredor(20), corredor(21, { aceptaResponsiva: undefined })], { grupo: 'Las Ardillas', responsable: 'Ana López' }),
+  false,
+  (r) => r.detail === 'responsiva',
+);
+await espera(
+  'una versión vieja de la carta (página en caché) no cuenta',
+  ANA,
+  inscripcion([corredor(20), corredor(21)], { grupo: 'Las Ardillas', responsable: 'Ana López', versionResponsiva: '2026-01-01' }),
+  false,
+  (r) => r.detail === 'responsiva-version',
+);
 await espera('nada quedó a medias', ORG, 'select count(*)::int n from public.inscripciones', true, (r) => r.rows[0].n === 0);
 await espera(
   'Ana inscribe a su grupo; el total lo pone la base (2 × 350), aunque mande otro',
@@ -104,6 +126,13 @@ await espera(
   inscripcion([corredor(20), corredor(21, { nombre: 'Carla Ruiz Díaz', sexo: 'Femenino' })], { grupo: 'Las Ardillas', responsable: 'Ana López', total: 1 }),
   true,
   (r) => r.rows[0].total === 700,
+);
+await espera(
+  'cada corredor queda con la hora y la versión de la carta que aceptó',
+  ORG,
+  'select count(*)::int n from public.corredores where acepto_responsiva is not null and version_responsiva = $$2026-12-22$$',
+  true,
+  (r) => r.rows[0].n === 2,
 );
 await espera('el tablero ya marca el 20 confirmado', null, 'select estado from public.tablero where numero = 20', true, (r) => r.rows[0]?.estado === 'confirmado');
 await espera('un confirmado no se puede apartar', BETO, 'select public.apartar_numero(20)', false, (r) => r.error.includes('ocupado'));
@@ -200,6 +229,41 @@ await espera(
   `with p as (insert into public.patrocinios (patrocinador, monto) values ('Trellum', 5000) returning 1) insert into public.gastos (concepto, monto) select 'Playeras', 1200 from p`,
   true,
 );
+
+console.log('— Liberar en automático a quien no pagó (0004)');
+const liberar = async (texto, esperadas) => {
+  const n = (await db.query('select public.liberar_vencidas() n')).rows[0].n; // como el programador de tareas
+  if (n !== esperadas) fallas++;
+  console.log(`${n === esperadas ? 'OK  ' : 'FALLA'} ${texto} (${n})`);
+};
+await espera('Ana aparta el 40', ANA, 'select public.apartar_numero(40)', true);
+await espera('…y se inscribe', ANA, inscripcion([corredor(40)]), true);
+await espera('Beto aparta el 41', BETO, 'select public.apartar_numero(41)', true);
+await espera('…y se inscribe', BETO, inscripcion([corredor(41)], { correo: 'beto@example.com' }), true);
+const folioBeto = (await como(ORG, `select i.folio from public.inscripciones i join public.corredores c on c.inscripcion_id = i.id where c.numero = 41`)).rows[0].folio;
+await espera('Beto avisa de su pago', BETO, `select public.reportar_pago(${folioBeto}, 'beto@example.com', 'efectivo', null)`, true);
+await espera('un visitante no puede liberar', ANA, 'select public.liberar_vencidas()', false);
+const plazo = (dias) =>
+  db.exec(`update public.inscripciones i set pagar_antes_de = (now() at time zone 'America/Mexico_City')::date + ${dias}
+           from public.corredores c where c.inscripcion_id = i.id and c.numero in (40, 41)`);
+await plazo(0);
+await liberar('el último día del plazo todavía no se libera nada', 0);
+await plazo(-1);
+await liberar('vencido el plazo, se cancela solo la que no avisó', 1);
+await espera('…el 40 vuelve a estar libre en el tablero', null, 'select count(*)::int n from public.tablero where numero = 40', true, (r) => r.rows[0].n === 0);
+await espera('…el 41 (avisó de su pago) sigue confirmado', null, 'select estado from public.tablero where numero = 41', true, (r) => r.rows[0]?.estado === 'confirmado');
+await espera(
+  '…la de Ana queda cancelada con nota para el panel',
+  ORG,
+  `select i.estado_pago, i.notas from public.inscripciones i join public.corredores c on c.inscripcion_id = i.id where c.numero = 40`,
+  true,
+  (r) => r.rows[0].estado_pago === 'cancelado' && r.rows[0].notas.includes('automático'),
+);
+await espera('…y Beto puede apartar el 40', BETO, 'select public.apartar_numero(40)', true);
+await db.exec(`update public.numeros set creado = now() - interval '7 minutes' where numero = 40;
+               update public.tablero set creado = now() - interval '7 minutes' where numero = 40;`);
+await liberar('un apartado de más de 6 minutos se limpia del tablero', 0);
+await espera('…el 40 ya no está en el tablero', null, 'select count(*)::int n from public.tablero where numero = 40', true, (r) => r.rows[0].n === 0);
 
 console.log(fallas ? `\n${fallas} prueba(s) de base de datos fallaron` : '\nBase de datos: todo bien');
 process.exit(fallas ? 1 : 0);

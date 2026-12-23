@@ -10,10 +10,11 @@ import { armarInscripcion } from './datos';
 import { enviar, intentarIr, useRegistro, type ResultadoEnvio } from './store';
 import type { Formulario } from './useFormulario';
 
-/** Paso 4: resumen, aceptación del reglamento y envío. */
+/** Paso 4: resumen, aceptación del reglamento y la carta responsiva (una casilla por corredor) y envío. */
 export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r: ResultadoEnvio) => void }) {
   const s = useRegistro();
-  const [acepta, setAcepta] = useState(false);
+  // Una casilla por corredor: la base de datos guarda la aceptación de cada uno
+  const [aceptan, setAceptan] = useState<boolean[]>([]);
   const [error, setError] = useState('');
   const [alerta, setAlerta] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -22,19 +23,25 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setAlerta('');
-    if (!acepta) {
-      setError('Para inscribirte, marca que aceptas el reglamento y la carta responsiva.');
+    if (resumen.corredores.some((_, i) => !aceptan[i])) {
+      setError(f.grupo ? 'Cada corredor del grupo debe aceptar el reglamento y la carta responsiva.' : 'Para inscribirte, marca que aceptas el reglamento y la carta responsiva.');
       return;
     }
     setEnviando(true);
-    const r = await enviar(resumen);
+    const r = await enviar({ ...resumen, corredores: resumen.corredores.map((c, i) => ({ ...c, aceptaResponsiva: aceptan[i] === true })) });
     setEnviando(false);
     if (r.tipo === 'conectando') return setAlerta('Todavía estamos conectando con la base de datos. Intenta de nuevo en unos segundos.');
     if (r.tipo === 'cerrado') return setAlerta('Las inscripciones están cerradas. Escríbenos si necesitas ayuda.');
     if (r.tipo === 'numeros') return; // el asistente regresó al paso 2 con el aviso
+    if (r.tipo === 'responsiva')
+      return setAlerta(
+        r.vieja
+          ? 'Actualizamos la carta responsiva. Recarga la página para ver el texto nuevo y vuelve a aceptarla.'
+          : 'Falta que cada corredor acepte el reglamento y la carta responsiva.',
+      );
     if (r.tipo !== 'fallo') {
       f.limpiar();
-      setAcepta(false);
+      setAceptan([]);
     }
     alTerminar(r);
   }
@@ -88,22 +95,16 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
         </li>
       </ol>
 
-      <div className="mt-8">
-        <Checkbox
-          checked={acepta}
-          onChange={(v) => {
-            setAcepta(v);
-            if (v) setError('');
-          }}
-          error={error}
-        >
-          {f.grupo ? 'Como responsable, confirmo que todo el grupo leyó y acepta el ' : 'Leí y acepto el '}
-          <button type="button" onClick={abrirReglamento} className="cursor-pointer font-bold text-link underline decoration-2 underline-offset-2">
-            reglamento y la carta responsiva
-          </button>
-          .
-        </Checkbox>
-      </div>
+      <Aceptaciones
+        corredores={f.grupo ? resumen.corredores.map((r) => `#${r.numero} ${r.nombre}`) : null}
+        aceptan={aceptan}
+        error={error}
+        alCambiar={(i, v) => {
+          const nuevas = resumen.corredores.map((_, j) => (j === i ? v : aceptan[j] === true));
+          setAceptan(nuevas);
+          if (nuevas.every(Boolean)) setError('');
+        }}
+      />
 
       <Alerta className="mt-5">{alerta}</Alerta>
 
@@ -112,5 +113,42 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
         <Button label={enviando ? 'Confirmando…' : f.grupo ? 'Inscribir al grupo' : 'Confirmar inscripción'} type="submit" size="lg" loading={enviando} />
       </div>
     </form>
+  );
+}
+
+const ENLACE_REGLAMENTO = (
+  <button type="button" onClick={abrirReglamento} className="cursor-pointer font-bold text-link underline decoration-2 underline-offset-2">
+    reglamento y la carta responsiva
+  </button>
+);
+
+/** Individual: una casilla. Grupo: una por corredor, porque cada quien acepta por sí mismo. */
+function Aceptaciones({ corredores, aceptan, error, alCambiar }: { corredores: string[] | null; aceptan: boolean[]; error: string; alCambiar: (i: number, v: boolean) => void }) {
+  if (!corredores)
+    return (
+      <div className="mt-8">
+        <Checkbox checked={aceptan[0] === true} onChange={(v) => alCambiar(0, v)} error={error}>
+          Leí y acepto el {ENLACE_REGLAMENTO}: estoy en buen estado de salud y sin restricciones médicas para hacer ejercicio, participo bajo mi propio riesgo y autorizo el uso de
+          mi imagen.
+        </Checkbox>
+      </div>
+    );
+  // El aviso va solo bajo la primera casilla sin marcar, para no repetirlo en todo el grupo
+  const primeraSinMarcar = corredores.findIndex((_, i) => aceptan[i] !== true);
+  return (
+    <fieldset className="mt-8">
+      <legend className="subtitulo">Carta responsiva</legend>
+      <p className="mt-2 text-small text-fg-muted">
+        Cada corredor debe leer el {ENLACE_REGLAMENTO} y aceptarlo: declara que está en buen estado de salud y sin restricciones médicas para hacer ejercicio, que participa bajo su
+        propio riesgo y que autoriza el uso de su imagen. Marca su casilla solo si ya lo aceptó.
+      </p>
+      <div className="mt-4 grid gap-2">
+        {corredores.map((nombre, i) => (
+          <Checkbox key={nombre} checked={aceptan[i] === true} onChange={(v) => alCambiar(i, v)} error={i === primeraSinMarcar ? error : ''}>
+            <strong>{nombre}</strong> leyó y acepta.
+          </Checkbox>
+        ))}
+      </div>
+    </fieldset>
   );
 }

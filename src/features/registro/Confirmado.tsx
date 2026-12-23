@@ -64,7 +64,8 @@ export function Confirmado({ resultado: r, open, onClose }: { resultado: Final |
           <div className="rounded-lg bg-accent p-5 text-on-accent estampa-sm">
             <p className="subtitulo">Ahora, tu pago</p>
             <p className="mt-1">
-              Paga a más tardar el <strong>{data.pagarAntesDe}</strong> ({CONFIG.pago.diasParaPagar} días). Al pagar, avísanos en «Mi inscripción» para revisarlo pronto.
+              Paga a más tardar el <strong>{data.pagarAntesDe}</strong> ({CONFIG.pago.diasParaPagar} días). Al pagar, avísanos en «Mi inscripción»: si vence el plazo sin aviso, tus
+              números se liberan en automático.
             </p>
             <DatosCuenta folio={data.folio} className="mt-4" />
             <Button

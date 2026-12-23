@@ -30,6 +30,8 @@ export type Corredor = {
   talla: string;
   emergenciaNombre: string;
   emergenciaTelefono: string;
+  /** Marcó su casilla de la carta responsiva en el paso 4 */
+  aceptaResponsiva?: boolean;
   correo?: string;
   telefono?: string;
 };
@@ -548,7 +550,12 @@ function alCambiarOcupados() {
 }
 
 /* ---------- Envío ---------- */
-export type ResultadoEnvio = { tipo: 'ok' | 'demo'; data: Inscripcion } | { tipo: 'numeros' | 'conectando' | 'cerrado' } | { tipo: 'fallo'; data: Inscripcion };
+export type ResultadoEnvio =
+  | { tipo: 'ok' | 'demo'; data: Inscripcion }
+  | { tipo: 'numeros' | 'conectando' | 'cerrado' }
+  /** La base no aceptó la carta responsiva: falta una casilla o la página tiene un texto viejo */
+  | { tipo: 'responsiva'; vieja: boolean }
+  | { tipo: 'fallo'; data: Inscripcion };
 
 export async function enviar(data: Inscripcion): Promise<ResultadoEnvio> {
   const numeros = data.corredores.map((r) => r.numero);
@@ -571,7 +578,8 @@ export async function enviar(data: Inscripcion): Promise<ResultadoEnvio> {
       responsable: data.responsable,
       correo: data.correo,
       telefono: data.telefono,
-      corredores: data.corredores.map(({ numero, nombre, edad, sexo, categoria, talla, emergenciaNombre, emergenciaTelefono }) => ({
+      versionResponsiva: CONFIG.responsiva.version,
+      corredores: data.corredores.map(({ numero, nombre, edad, sexo, categoria, talla, emergenciaNombre, emergenciaTelefono, aceptaResponsiva }) => ({
         numero,
         nombre,
         edad,
@@ -580,6 +588,7 @@ export async function enviar(data: Inscripcion): Promise<ResultadoEnvio> {
         talla,
         emergenciaNombre,
         emergenciaTelefono,
+        aceptaResponsiva: aceptaResponsiva === true,
       })),
     });
     numeros.forEach((n) => DB.tablero.set(n, { estado: 'confirmado', ms: 0 }));
@@ -593,6 +602,7 @@ export async function enviar(data: Inscripcion): Promise<ResultadoEnvio> {
     const e = err as ErrorBase;
     if (e.codigo === 'numeros-ocupados') return marcarPerdidos((e.detalle ?? '').split(',').map(Number).filter(Boolean));
     if (e.codigo === 'cerrado') return { tipo: 'cerrado' };
+    if (e.codigo === 'datos-invalidos' && e.detalle?.startsWith('responsiva')) return { tipo: 'responsiva', vieja: e.detalle === 'responsiva-version' };
     console.error('[inscripcion]', err);
     return { tipo: 'fallo', data };
   }
