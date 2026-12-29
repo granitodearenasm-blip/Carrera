@@ -5,7 +5,7 @@ import { requireSupabase, supabase } from './client';
 // Dos tipos de sesión:
 //  • Visitantes: anónima (sin correo ni contraseña), solo para saber de quién es cada apartado.
 //    Requiere "Allow anonymous sign-ins" en Supabase y, si hay clave de Turnstile, el captcha.
-//  • Organizadores: correo y contraseña; su cuenta debe estar en la tabla `organizadores`.
+//  • Panel: correo y contraseña; la cuenta debe estar en la tabla `organizadores` o en `apoyos`.
 
 /** Id de la sesión actual; si no hay, abre una anónima. */
 export async function asegurarSesionAnonima(captchaToken?: string): Promise<string> {
@@ -26,10 +26,13 @@ export async function salir() {
   await supabase?.auth.signOut();
 }
 
-/** ¿La cuenta con sesión está en la tabla de organizadores? */
-export async function soyOrganizador(): Promise<boolean> {
-  const { data, error } = await requireSupabase().rpc('es_organizador');
-  return !error && data === true;
+/** 'organizador': todo el panel. 'apoyo': solo consulta de quienes faltan de pagar. */
+export type Acceso = 'organizador' | 'apoyo';
+
+/** Qué puede ver la cuenta con sesión; null si no tiene acceso al panel. */
+export async function miAcceso(): Promise<Acceso | null> {
+  const { data, error } = await requireSupabase().rpc('mi_acceso');
+  return error ? null : (data as Acceso | null);
 }
 
 /** Sesión actual y sus cambios. `undefined` mientras se revisa. */

@@ -1,4 +1,4 @@
-import { ClipboardList, House, LogOut, PiggyBank, RotateCw, Store, Users } from 'lucide-react';
+import { ClipboardList, House, LogOut, PiggyBank, RotateCw, Store } from 'lucide-react';
 import { miles } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { salir } from '../../services/supabase/auth';
@@ -7,7 +7,6 @@ const SECCIONES = [
   { id: 'inicio', label: 'Inicio', icon: House },
   { id: 'inscripciones', label: 'Inscripciones', icon: ClipboardList },
   { id: 'negocios', label: 'Negocios', icon: Store },
-  { id: 'equipo', label: 'Equipo Hanguk', icon: Users },
   { id: 'finanzas', label: 'Finanzas', icon: PiggyBank },
 ] as const;
 

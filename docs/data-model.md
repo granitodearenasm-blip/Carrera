@@ -12,7 +12,8 @@ Esquema completo: [`supabase/migrations/`](../supabase/migrations/). Pruebas de 
 | `inscripciones` | Folio, tipo, grupo, responsable, correo, teléfono, total, estado de pago, fecha límite, notas y el pago que reportó el corredor (`pago_metodo`, `pago_referencia`, `pago_reportado`, desde 0002) | Organizadores | Funciones; los organizadores editan solo `notas` y `equipo_id` |
 | `corredores` | Un registro por corredor: número, nombre, edad, rama, distancia, talla, contacto de emergencia y cuándo aceptó la carta responsiva y qué versión (`acepto_responsiva`, `version_responsiva`, desde 0005; null en las anteriores) | Organizadores | Solo las funciones |
 | `organizadores` | Cuentas que pueden entrar al panel | Cada organizador ve su fila | Solo desde el SQL Editor |
-| `equipo` | Quienes venden inscripciones con su código: Equipo Hanguk (0003, `tipo` = `persona`) y negocios (0006, `tipo` = `negocio`): `nombre`, `codigo` (se escribe en el paso 4 o llega con el link `/?ref=codigo`), `clave` privada (link de sus números, `/equipo/<clave>`, la genera la base), `activo`. `inscripciones.equipo_id` dice quién vendió cada inscripción; el organizador puede corregirlo | Organizadores | Organizadores (menos `clave`) |
+| `apoyos` | Cuentas que entran al panel sencillo, solo consulta (0008) | Nadie desde la página | Solo desde el SQL Editor |
+| `equipo` | Los negocios que venden inscripciones con su código (`tipo` = `negocio`, 0006): `nombre`, `codigo` (se escribe en el paso 4 o llega con el link `/?ref=codigo`), `activo`. Las filas `tipo` = `persona` son del Equipo Hanguk (0003), que ya no se usa: se conservan por sus ventas. `inscripciones.equipo_id` dice quién vendió cada inscripción; el organizador puede corregirlo | Organizadores | Organizadores |
 | `patrocinios` | Dinero de patrocinadores (0003): `patrocinador`, `monto`, `estado` (`comprometido`/`cobrado`), `notas` | Organizadores | Organizadores |
 | `gastos` | Gastos de la carrera (0003): `concepto`, `monto` y `pagado` (0007: cuánto se ha pagado, de 0 al monto). `categoria` y `fecha` ya no se muestran | Organizadores | Organizadores |
 
@@ -32,7 +33,8 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `reportar_pago(folio, correo, metodo, referencia)` | El corredor avisa que pagó (0002): `transferencia` (referencia obligatoria, 4 a 80 caracteres) o `efectivo` (referencia opcional). Se puede corregir mientras siga pendiente. **No** marca pagado: eso lo hace un organizador | `sin-sesion`, `no-encontrada`, `ya-pagada`, `ya-cancelada`, `datos-invalidos` (detalle: `metodo` o `referencia`) |
 | `atribuir_inscripcion(inscripcion, codigo)` | Justo después de confirmar (0003): liga la inscripción a la persona del equipo o negocio dueño del código. Solo quien la hizo, el primer día y una vez; un código que no existe no hace nada | `sin-sesion` |
 | `validar_codigo(codigo)` | Comprueba el código que escribe la persona (0006): devuelve el nombre del negocio o el nombre de pila de quien invita, o null si no existe o está en pausa | `sin-sesion` |
-| `mi_equipo(clave)` | Página del miembro del equipo (0003; desde 0006, solo personas): su nombre, código, sus inscripciones (nombres de pila, corredores, estado, fecha), el ranking del equipo y los corredores de toda la carrera. Sin correos ni teléfonos | `sin-sesion`, `no-encontrado` |
+| `mi_acceso()` | Qué panel abre la cuenta (0008): `organizador`, `apoyo` o null | — |
+| `faltan_de_pagar()` | Lo único que ve una cuenta de apoyo (0008): inscripciones `pendiente` con folio, nombre, grupo, corredores (número y nombre), teléfono, total, fecha límite y si ya avisó de su pago. Sin correo, edad, contacto de emergencia ni notas | `sin-permiso` |
 | `liberar_vencidas()` | Tarea automática (0004), cada 15 min con pg_cron; la página no la puede llamar. Cancela las inscripciones `pendiente` cuyo `pagar_antes_de` ya pasó (hora de CDMX) **y que no avisaron de su pago**, les deja una nota y libera sus números. También borra los apartados vencidos del tablero. Devuelve cuántas canceló | — |
 | `es_organizador()` | ¿La sesión está en `organizadores`? | — |
 
@@ -66,6 +68,7 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `0005_carta_responsiva.sql` | `ajustes.version_responsiva`; `corredores.acepto_responsiva` y `version_responsiva`; `confirmar_inscripcion` exige la aceptación de cada corredor |
 | `0006_codigos_negocios.sql` | `equipo.tipo` (persona o negocio); función `validar_codigo`; los organizadores corrigen `inscripciones.equipo_id`; `mi_equipo` solo para personas. Va **antes** de publicar el sitio |
 | `0007_gastos_pagado.sql` | `gastos.pagado`: cuánto se ha pagado de cada gasto. Va **antes** de publicar el sitio |
+| `0008_apoyo.sql` | Tabla `apoyos`; funciones `mi_acceso` y `faltan_de_pagar`; elimina `mi_equipo`. Va **antes** de publicar el sitio |
 
 ## Migraciones nuevas
 

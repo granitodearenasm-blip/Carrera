@@ -202,7 +202,6 @@ await espera('un visitante no ve al equipo', ANA, 'select count(*)::int n from p
 await espera('un visitante no da de alta miembros', ANA, `insert into public.equipo (nombre, codigo) values ('Yo', 'yo-mismo')`, false);
 await espera('la organizadora da de alta a Sofía', ORG, `insert into public.equipo (nombre, codigo) values ('Sofía Ramírez', 'sofia') returning clave`, true);
 await espera('la organizadora no escribe la clave privada', ORG, `update public.equipo set clave = gen_random_uuid()`, false);
-const clave = (await como(ORG, `select clave from public.equipo where codigo = 'sofia'`)).rows[0].clave;
 const idAna = (await como(ORG, `select id from public.inscripciones where folio = ${folio}`)).rows[0].id;
 await espera('Beto no atribuye la inscripción de Ana', BETO, `select public.atribuir_inscripcion('${idAna}', 'sofia')`, true);
 await espera('…y sigue sin miembro', ORG, `select equipo_id from public.inscripciones where id = '${idAna}'`, true, (r) => r.rows[0].equipo_id === null);
@@ -215,12 +214,6 @@ await espera(
   true,
   (r) => r.rows[0]?.codigo === 'sofia',
 );
-await espera('Sofía ve con su clave su inscripción con nombre de pila, sin datos de contacto', BETO, `select public.mi_equipo('${clave}') d`, true, (r) => {
-  const d = r.rows[0].d;
-  return d.inscripciones.length === 1 && d.inscripciones[0].nombres === 'Ana' && d.ranking[0].corredores === 1 && !JSON.stringify(d).includes('example.com');
-});
-await espera('una clave inventada no ve nada', BETO, `select public.mi_equipo(gen_random_uuid())`, false, (r) => r.error.includes('no-encontrado'));
-await espera('sin sesión no se consulta', null, `select public.mi_equipo('${clave}')`, false);
 await espera('un visitante no ve patrocinios', ANA, 'select count(*)::int n from public.patrocinios', true, (r) => r.rows[0].n === 0);
 await espera('un visitante no registra gastos', ANA, `insert into public.gastos (concepto, monto) values ('Playeras', 100)`, false);
 await espera(
@@ -247,9 +240,6 @@ await espera('sin sesión no se comprueba un código', null, valida('sofia'), fa
 await espera('un visitante comprueba el código del negocio (sin importar mayúsculas)', BETO, valida(' CAFE-EL-MORAL '), true, (r) => r.rows[0].n === 'Café El Moral');
 await espera('…de una persona solo ve el nombre de pila', BETO, valida('sofia'), true, (r) => r.rows[0].n === 'Sofía');
 await espera('…y un código inventado no devuelve nada', BETO, valida('nadie'), true, (r) => r.rows[0].n === null);
-await espera('el negocio no sale en el ranking del equipo', BETO, `select public.mi_equipo('${clave}') d`, true, (r) => r.rows[0].d.ranking.length === 1);
-const claveNegocio = (await como(ORG, `select clave from public.equipo where codigo = 'cafe-el-moral'`)).rows[0].clave;
-await espera('un negocio no tiene página privada', BETO, `select public.mi_equipo('${claveNegocio}')`, false, (r) => r.error.includes('no-encontrado'));
 const vendio = (quien) => `update public.inscripciones set equipo_id = ${quien} where id = '${idAna}' returning equipo_id`;
 await espera('un visitante no cambia quién vendió', ANA, vendio('null'), true, (r) => r.rows.length === 0);
 await espera(
@@ -296,6 +286,36 @@ await db.exec(`update public.numeros set creado = now() - interval '7 minutes' w
                update public.tablero set creado = now() - interval '7 minutes' where numero = 40;`);
 await liberar('un apartado de más de 6 minutos se limpia del tablero', 0);
 await espera('…el 40 ya no está en el tablero', null, 'select count(*)::int n from public.tablero where numero = 40', true, (r) => r.rows[0].n === 0);
+
+console.log('— Cuentas de apoyo (0008)');
+const APOYO = '00000000-0000-0000-0000-0000000000a0';
+await db.exec(`insert into auth.users (id, is_anonymous) values ('${APOYO}', false); insert into public.apoyos (user_id, nombre) values ('${APOYO}', 'Apoyo');`);
+const acceso = (quien, esperado) => espera(`acceso de la cuenta: ${esperado}`, quien, 'select public.mi_acceso() a', true, (r) => r.rows[0].a === esperado);
+await acceso(ORG, 'organizador');
+await acceso(APOYO, 'apoyo');
+await acceso(ANA, null);
+const faltan = 'select * from public.faltan_de_pagar()';
+await espera('apoyo ve solo a quienes faltan de pagar, sin correo ni emergencia', APOYO, faltan, true, (r) => {
+  const texto = JSON.stringify(r.rows);
+  const beto = r.rows.find((x) => Number(x.folio) === Number(folioBeto));
+  return (
+    beto?.corredores[0].numero === 41 &&
+    beto.telefono === '2227654321' &&
+    beto.aviso === true &&
+    !r.rows.some((x) => Number(x.folio) === Number(folio)) &&
+    !/example\.com|Luis|2221234567/.test(texto)
+  );
+});
+await espera('la organizadora también puede consultarla', ORG, faltan, true);
+await espera('un visitante no', ANA, faltan, false, (r) => r.error.includes('sin-permiso'));
+await espera('sin sesión tampoco', null, faltan, false);
+for (const t of ['inscripciones', 'corredores', 'gastos', 'patrocinios', 'equipo'])
+  await espera(`apoyo no lee ${t}`, APOYO, `select count(*)::int n from public.${t}`, true, (r) => r.rows[0].n === 0);
+await espera('apoyo no marca pagos', APOYO, `select public.cambiar_estado_pago((select id from public.inscripciones limit 1), 'pagado')`, false, (r) =>
+  r.error.includes('sin-permiso'),
+);
+await espera('nadie se da acceso solo', ANA, `insert into public.apoyos (user_id) values ('${ANA}')`, false);
+await espera('ya no hay páginas privadas del equipo', ORG, 'select public.mi_equipo(gen_random_uuid())', false);
 
 console.log(fallas ? `\n${fallas} prueba(s) de base de datos fallaron` : '\nBase de datos: todo bien');
 process.exit(fallas ? 1 : 0);

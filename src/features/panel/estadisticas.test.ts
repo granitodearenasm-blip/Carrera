@@ -93,7 +93,7 @@ describe('CSV', () => {
     expect(filas[1]).toContain('"Pagó ""en efectivo"", ok"');
   });
   it('dice quién vendió y con qué código', () => {
-    const cafe = { id: 'x', tipo: 'negocio' as const, nombre: 'Café Moral', codigo: 'cafe-moral', clave: '', activo: true, creado: new Date() };
+    const cafe = { id: 'x', tipo: 'negocio' as const, nombre: 'Café Moral', codigo: 'cafe-moral', activo: true, creado: new Date() };
     expect(comoCsv([ins(1, { equipoId: 'x' })], [cafe])).toMatch(/Café Moral,CAFE-MORAL$/);
   });
   it('incluye el pago que avisó el corredor', () => {

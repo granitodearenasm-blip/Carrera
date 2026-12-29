@@ -6,7 +6,8 @@
 /eventos/hanguk-run/panel   /   200
 /eventos/hanguk-run/panel/* /   200
 /eventos/hanguk-run/mi-inscripcion   /   200
-/eventos/hanguk-run/equipo/*   /   200
+# Links viejos del Equipo Hanguk (ya no existe esa página): llegan a la portada
+/eventos/hanguk-run/equipo/*   /eventos/hanguk-run/   302
 /eventos/hanguk-run/*   /:splat   200
 # Direcciones anteriores, sin el prefijo
 /panel   /eventos/hanguk-run/panel   301

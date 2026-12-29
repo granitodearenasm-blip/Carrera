@@ -4,7 +4,7 @@ import type { Gasto, Patrocinio } from '../../services/supabase/finanzas';
 import type { InscripcionPanel } from '../../services/supabase/panel';
 import { balance, desempenoEquipo, porCanal, sugerirCodigo } from './cuentas';
 
-const miembro = (id: string, nombre: string): Miembro => ({ id, tipo: 'persona', nombre, codigo: id, clave: `k-${id}`, activo: true, creado: new Date() });
+const miembro = (id: string, nombre: string): Miembro => ({ id, tipo: 'persona', nombre, codigo: id, activo: true, creado: new Date() });
 const ins = (estadoPago: InscripcionPanel['estadoPago'], corredores: number, equipoId: string | null = null): InscripcionPanel =>
   ({ estadoPago, total: corredores * 350, equipoId, corredores: Array.from({ length: corredores }, () => ({})) }) as InscripcionPanel;
 const pat = (monto: number, estado: Patrocinio['estado']) => ({ monto, estado }) as Patrocinio;

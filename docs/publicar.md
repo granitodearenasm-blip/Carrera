@@ -28,6 +28,20 @@ Las secciones 1 a 3 se hacen **una sola vez**. Después, publicar es solo la sec
 
 3. Esa cuenta ya puede entrar en `/panel`. Para quitarle el acceso: `delete from public.organizadores where user_id = '…';`
 
+### Crear una cuenta de apoyo (solo consulta)
+
+Para quienes ayudan a contactar a las personas que faltan de pagar. En `/panel` ven solo esa lista: nombre, número, teléfono, total y fecha límite. Requiere la migración `0008_apoyo.sql`.
+
+1. Crea la cuenta igual que la de un organizador (paso 1 de arriba). Una por persona, para poder quitarle el acceso a una sola.
+2. En **SQL Editor**, cambiando el nombre y el correo:
+
+   ```sql
+   insert into public.apoyos (user_id, nombre)
+   select id, 'Nombre de la persona' from auth.users where email = 'correo-de-apoyo@ejemplo.com';
+   ```
+
+3. Para quitarle el acceso: `delete from public.apoyos where user_id = (select id from auth.users where email = 'correo-de-apoyo@ejemplo.com');`
+
 ## 2. (Recomendado) Captcha con Cloudflare Turnstile
 
 Evita que un programa abra miles de sesiones y aparte todos los números.

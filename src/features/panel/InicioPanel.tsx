@@ -53,8 +53,8 @@ export function InicioPanel({ lista, equipo, verInscripciones }: { lista: Inscri
       <div className="grid gap-6 md:grid-cols-2">
         <Barras
           titulo="Quién trajo a los corredores"
-          orden={['Negocios', 'Equipo Hanguk', 'Sin código']}
-          conteo={{ Negocios: canales.negocio, 'Equipo Hanguk': canales.persona, 'Sin código': canales.directo }}
+          orden={['Negocios', 'Sin código']}
+          conteo={{ Negocios: canales.negocio, 'Sin código': canales.directo, ...(canales.persona ? { 'Códigos del equipo': canales.persona } : {}) }}
         />
         <Barras titulo="Corredores por distancia" orden={CONFIG.categorias.map((c) => c.id)} conteo={r.porDistancia} />
         <Barras titulo="Playeras por talla" orden={CONFIG.tallas} conteo={r.porTalla} />

@@ -14,6 +14,9 @@ import { Vendedores } from './Vendedores';
 
 type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[] };
 
+/** A quién se le puede asignar una venta: los negocios, y las personas del equipo anterior solo si ya vendieron. */
+const conVentas = ({ equipo, lista }: Datos) => equipo.filter((m) => m.tipo === 'negocio' || lista.some((i) => i.equipoId === m.id));
+
 /** El panel ya con sesión de organizador: carga todo una vez y lo reparte en secciones (?ver=…). */
 export function PanelOrganizadores({ correo }: { correo: string }) {
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -67,15 +70,9 @@ export function PanelOrganizadores({ correo }: { correo: string }) {
         {datos ? (
           <>
             {seccion === 'inicio' ? <InicioPanel lista={datos.lista} equipo={datos.equipo} verInscripciones={verInscripciones} /> : null}
-            {seccion === 'inscripciones' ? <PanelInscripciones lista={datos.lista} equipo={datos.equipo} filtros={filtros} setFiltros={setFiltros} recargar={cargar} /> : null}
-            {seccion === 'negocios' || seccion === 'equipo' ? (
-              <Vendedores
-                tipo={seccion === 'negocios' ? 'negocio' : 'persona'}
-                equipo={datos.equipo}
-                lista={datos.lista}
-                recargar={cargar}
-                verInscripciones={(vendedor) => verInscripciones({ vendedor })}
-              />
+            {seccion === 'inscripciones' ? <PanelInscripciones lista={datos.lista} equipo={conVentas(datos)} filtros={filtros} setFiltros={setFiltros} recargar={cargar} /> : null}
+            {seccion === 'negocios' ? (
+              <Vendedores equipo={datos.equipo} lista={datos.lista} recargar={cargar} verInscripciones={(vendedor) => verInscripciones({ vendedor })} />
             ) : null}
             {seccion === 'finanzas' ? <Finanzas lista={datos.lista} patrocinios={datos.patrocinios} gastos={datos.gastos} recargar={cargar} /> : null}
           </>

@@ -1,16 +1,15 @@
-import { ErrorBase, errorDe, requireSupabase } from './client';
-import type { EstadoPago } from './panel';
+import { errorDe, requireSupabase } from './client';
 
-// Quienes traen inscripciones con su código: el Equipo Hanguk (personas) y los negocios que venden.
-// Los organizadores los dan de alta; cada persona del equipo ve sus números con su link privado (función `mi_equipo`, sin datos de contacto).
+// Los negocios que venden inscripciones con su código. La tabla se llama `equipo` porque antes también había personas
+// (el Equipo Hanguk): ya no se dan de alta, pero sus códigos y sus ventas se conservan.
 
 export type TipoVendedor = 'persona' | 'negocio';
-export type Miembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; clave: string; activo: boolean; creado: Date };
+export type Miembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; activo: boolean; creado: Date };
 
-type FilaMiembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; clave: string; activo: boolean; creado: string };
+type FilaMiembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; activo: boolean; creado: string };
 const comoMiembro = (f: FilaMiembro): Miembro => ({ ...f, creado: new Date(f.creado) });
 
-const COLUMNAS = 'id, tipo, nombre, codigo, clave, activo, creado';
+const COLUMNAS = 'id, tipo, nombre, codigo, activo, creado';
 
 export async function listarEquipo(): Promise<Miembro[]> {
   const { data, error } = await requireSupabase().from('equipo').select(COLUMNAS).order('creado');
@@ -18,9 +17,9 @@ export async function listarEquipo(): Promise<Miembro[]> {
   return (data as FilaMiembro[]).map(comoMiembro);
 }
 
-/** Da de alta a una persona del equipo o a un negocio. Lanza 'codigo-repetido' si ese código ya lo usa alguien. */
-export async function agregarMiembro(tipo: TipoVendedor, nombre: string, codigo: string): Promise<Miembro> {
-  const { data, error } = await requireSupabase().from('equipo').insert({ tipo, nombre: nombre.trim(), codigo }).select(COLUMNAS).single();
+/** Da de alta a un negocio. Lanza 'codigo-repetido' si ese código ya lo usa alguien. */
+export async function agregarNegocio(nombre: string, codigo: string): Promise<Miembro> {
+  const { data, error } = await requireSupabase().from('equipo').insert({ tipo: 'negocio', nombre: nombre.trim(), codigo }).select(COLUMNAS).single();
   if (error) throw new Error(error.code === '23505' ? 'codigo-repetido' : 'fallo');
   return comoMiembro(data as FilaMiembro);
 }
@@ -53,36 +52,7 @@ export async function asignarVendedor(inscripcion: string, equipoId: string | nu
   if (error) throw errorDe(error);
 }
 
-export type MiInscrito = { nombres: string; corredores: number; estado: EstadoPago; creado: Date };
-export type LugarRanking = { nombre: string; corredores: number; yo: boolean };
-export type MiEquipo = { nombre: string; codigo: string; inscripciones: MiInscrito[]; ranking: LugarRanking[]; totalCarrera: number };
-
-type FilaMiEquipo = {
-  nombre: string;
-  codigo: string;
-  inscripciones: { nombres: string | null; corredores: number; estado: EstadoPago; creado: string }[];
-  ranking: LugarRanking[];
-  total_carrera: number;
-};
-
-/** Lo que ve un miembro con su link privado. Lanza 'no-encontrado' si la clave no existe o está inactiva. */
-export async function consultarMiEquipo(clave: string): Promise<MiEquipo> {
-  if (!/^[0-9a-f-]{36}$/i.test(clave)) throw new ErrorBase('no-encontrado');
-  const { data, error } = await requireSupabase().rpc('mi_equipo', { clave });
-  if (error) throw errorDe(error);
-  const d = data as FilaMiEquipo;
-  return {
-    nombre: d.nombre,
-    codigo: d.codigo,
-    inscripciones: d.inscripciones.map((i) => ({ nombres: i.nombres ?? '', corredores: Number(i.corredores), estado: i.estado, creado: new Date(i.creado) })),
-    ranking: d.ranking.map((r) => ({ ...r, corredores: Number(r.corredores) })),
-    totalCarrera: Number(d.total_carrera),
-  };
-}
-
-// Links de cada miembro (con la base del sitio, que puede vivir en una subcarpeta)
+// Con la base del sitio, que puede vivir en una subcarpeta
 const raiz = () => `${window.location.origin}${import.meta.env.BASE_URL}`;
 /** Link público para invitar: cuenta las inscripciones que lleguen por él. */
 export const linkInvitacion = (codigo: string) => `${raiz()}?ref=${codigo}`;
-/** Link privado del miembro para ver sus números. No se comparte. */
-export const linkPrivado = (clave: string) => `${raiz()}equipo/${clave}`;

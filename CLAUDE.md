@@ -18,7 +18,7 @@ Sitio de la carrera con causa de Granito de Arena (3K, 5K y 10K, 7 feb 2027): po
 
 ## Mapa de arquitectura
 - `src/app/` rutas (`/`, `/panel` y `/mi-inscripcion`) · `src/pages/` una página delgada por ruta
-- `src/features/` interfaz por área: `portada` (hero, confianza, causa, sede, carrera, patrocinadores, organizador, preguntas), `registro` (asistente, tablero de números, estado), `pago` (cuenta para transferir, «Mi inscripción»: consulta y aviso de pago), `panel` (organizadores), `layout` (Nav, Footer, reglamento)
+- `src/features/` interfaz por área: `portada` (hero, confianza, causa, sede, carrera, patrocinadores, organizador, preguntas), `registro` (asistente, tablero de números, estado), `pago` (cuenta para transferir, «Mi inscripción»: consulta y aviso de pago), `panel` (organizadores), `apoyo` (panel sencillo de consulta), `layout` (Nav, Footer, reglamento)
 - `src/services/supabase/` cliente, auth, números, inscripciones y panel
 - `src/shared/` sin conocimiento de la carrera: `design/` (tokens), `ui/` (componentes base), `format.ts`, `storage.ts`
 - `src/config.ts` lo editan los organizadores: precios, categorías, tallas, números, sede, fotos, pago (banco, CLABE, titular)
@@ -48,7 +48,7 @@ Sitio de la carrera con causa de Granito de Arena (3K, 5K y 10K, 7 feb 2027): po
 - Toda escritura pública pasa por funciones RPC de Supabase (`apartar_numero`, `soltar_numero`, `confirmar_inscripcion`, `reportar_pago`); el total lo calcula la base de datos, nunca se confía en el precio que manda la página.
 - Si cambia precio, rango de números, reservados, minutos de apartado o la versión de la carta responsiva (`CONFIG.responsiva`) en `config.ts`, cambiar también la tabla `ajustes` (nueva migración).
 - Migraciones de `supabase/migrations/`: las ejecuta el dueño a mano, en orden. Cada una nueva va también en `docs/data-model.md` y se comprueba con `npm run check:db`.
-- Datos personales (inscripciones, corredores) solo los leen los organizadores (`es_organizador()`); nunca exponerlos en tablas o vistas públicas.
+- Datos personales (inscripciones, corredores) solo los leen los organizadores (`es_organizador()`). Las cuentas de apoyo ven únicamente lo que devuelve `faltan_de_pagar()` (nombre, número, teléfono, total, fecha); nunca exponerlos en tablas o vistas públicas.
 - Textos marcados `[POR CONFIRMAR]` o `<Pendiente>`: no inventar el dato, dejarlo pendiente.
 - Si el cambio toca la compilación, correr también `npm run build`.
 
