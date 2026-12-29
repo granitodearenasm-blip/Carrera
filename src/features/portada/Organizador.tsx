@@ -25,8 +25,8 @@ export function Organizador() {
       <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-4">
           <img
-            src={img('logo-granito-de-arena.png')}
-            alt="Logo de Granito de Arena: dos manos sostienen un corazón"
+            src={img('logo-granito-de-arena.svg')}
+            alt="Logo de Granito de Arena, para el desarrollo y los derechos humanos: un corazón formado por granos de colores"
             width={600}
             height={600}
             loading="lazy"

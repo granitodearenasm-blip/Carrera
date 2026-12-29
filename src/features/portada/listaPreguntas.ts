@@ -12,7 +12,7 @@ const dias = CONFIG.pago.diasParaPagar;
 export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Cuánto cuesta y qué incluye?',
-    respuesta: `${precio} por corredor en cualquier distancia. Incluye tu número con tu nombre, playera oficial dry-fit, morral con promociones de nuestros patrocinadores, medalla al cruzar la meta, hidratación en la ruta y un snack de fruta al finalizar.`,
+    respuesta: `${precio} por corredor en cualquier distancia. Incluye tu número con tu nombre, playera oficial dry-fit, una tote bag con sorpresas de algunos patrocinadores, medalla al cruzar la meta, hidratación en la ruta y un snack de fruta al finalizar.`,
   },
   {
     pregunta: '¿Cómo y cuándo pago?',

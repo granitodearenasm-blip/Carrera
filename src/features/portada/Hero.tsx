@@ -23,7 +23,7 @@ export function Hero() {
       <Contenedor className="relative grid gap-14 pt-28 pb-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-12 lg:pt-32 lg:pb-20">
         <div className="text-center lg:text-left">
           <p className="flex items-center justify-center gap-3 etiqueta lg:justify-start">
-            <img src={img('logo-granito-de-arena.png')} alt="" width={44} height={44} className="size-11" />
+            <img src={img('logo-granito-chico.svg')} alt="" width={44} height={44} className="size-11" />
             Granito de Arena presenta
           </p>
 

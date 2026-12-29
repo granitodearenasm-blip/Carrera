@@ -49,15 +49,16 @@ export function Medalla({ className = '' }: { className?: string }) {
   );
 }
 
-/** Morral de cordones con las franjas de la playera. */
-export function Morral({ className = '' }: { className?: string }) {
+/** Tote bag con las franjas de la playera y un destello: trae sorpresas. */
+export function Tote({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 110" aria-hidden="true" className={className}>
-      <path d="M40 24 C20 44 16 74 24 98 M80 24 C100 44 104 74 96 98" fill="none" stroke="var(--color-outline)" strokeWidth="4" strokeLinecap="round" />
-      <path d="M36 10 L84 10 L78 26 C90 42 94 74 92 102 L28 102 C26 74 30 42 42 26Z" fill="var(--color-surface)" {...TRAZO} strokeWidth={5} />
-      <path d="M42 26 H78" stroke="var(--color-outline)" strokeWidth="5" strokeLinecap="round" />
-      <path d="M31 66 H89" stroke="#CD2E3A" strokeWidth="6" />
-      <path d="M31 74 H89" stroke="#0047A0" strokeWidth="6" />
+      <path d="M42 48 V26 C42 4 78 4 78 26 V48" fill="none" stroke="var(--color-outline)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M24 38 H96 L102 102 H18Z" fill="var(--color-surface)" {...TRAZO} strokeWidth={5} />
+      <path d="M42 38 V50 M78 38 V50" stroke="var(--color-outline)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M22 84 H98" stroke="#CD2E3A" strokeWidth="6" />
+      <path d="M21 92 H99" stroke="#0047A0" strokeWidth="6" />
+      <path d="M60 50 C61 60 64 63 74 64 C64 65 61 68 60 78 C59 68 56 65 46 64 C56 63 59 60 60 50Z" fill="var(--color-accent)" />
     </svg>
   );
 }

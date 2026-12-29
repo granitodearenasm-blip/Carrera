@@ -9,7 +9,7 @@ const INCLUYE = [
   'Tu número de corredor, con tu nombre',
   'Playera oficial dry-fit',
   'Medalla al cruzar la meta',
-  'Morral con promociones de nuestros patrocinadores',
+  'Tote bag con sorpresas de algunos patrocinadores',
   'Hidratación en la ruta y snack de fruta al finalizar',
   'Ambulancia en la salida y en la meta',
 ];

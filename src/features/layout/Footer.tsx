@@ -29,7 +29,7 @@ export function Footer() {
         </Contenedor>
         <Contenedor className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1.2fr_0.9fr_1fr]">
           <div className="flex gap-4">
-            <img src={img('logo-granito-de-arena.png')} alt="" width={64} height={64} loading="lazy" className="size-16 shrink-0" />
+            <img src={img('logo-granito-chico.svg')} alt="" width={64} height={64} loading="lazy" className="size-16 shrink-0" />
             <div>
               <p className="font-logo text-[2.2rem] leading-none" translate="no">
                 Hanguk Run{' '}

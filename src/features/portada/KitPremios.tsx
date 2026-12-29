@@ -1,12 +1,16 @@
 import type { ComponentType } from 'react';
 import { pesos } from '../../shared/format';
 import { Card } from '../../shared/ui/Card';
-import { Fruta, Medalla, Morral, Playera } from './ilustraciones';
+import { Fruta, Medalla, Playera, Tote } from './ilustraciones';
 
 /* ✏️ Cuando tengan fotos del kit, cópienlas a public/img/ y cambien la ilustración por una <img>. */
 const KIT: { Ilustracion: ComponentType<{ className?: string }>; titulo: string; texto: string }[] = [
   { Ilustracion: Playera, titulo: 'Playera oficial', texto: 'Diseño HANGUK RUN en tela dry-fit.' },
-  { Ilustracion: Morral, titulo: 'Morral', texto: 'Con promociones de nuestros patrocinadores.' },
+  {
+    Ilustracion: Tote,
+    titulo: 'Tote bag con sorpresas',
+    texto: 'Una bolsa para llevar a todos lados. Adentro hay sorpresas de algunos patrocinadores: ¡descúbrelas el día que la recibas!',
+  },
   { Ilustracion: Medalla, titulo: 'Medalla al cruzar la meta', texto: 'Con diseño coreano, para todas las distancias.' },
   { Ilustracion: Fruta, titulo: 'Snack de fruta al finalizar', texto: 'Y agua para reponerte en la meta.' },
 ];
