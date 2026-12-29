@@ -128,9 +128,11 @@ export const CONFIG = {
     },
     { nombre: 'Ferchis', nivel: 'plata', logo: 'ferchis-rosa.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
     { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma-logo.png', url: 'https://www.instagram.com/monokroma_sm/' },
-    // Plan especial de patrocinio: se muestra como Plata, pero no ocupa uno de sus lugares
+    // Plan especial de patrocinio: se muestran como Plata, pero no ocupan uno de sus lugares
     { nombre: 'Rescate Táctico', nivel: 'plata', logo: 'rescate-tactico.webp', url: 'https://www.tiktok.com/@rescate.tactico', fueraDeCupo: true },
+    { nombre: 'Atelier Haus', nivel: 'plata', logo: 'atelier-haus.webp', url: 'https://www.instagram.com/atelierhaus.pue', fueraDeCupo: true },
     { nombre: 'Distribuidora CIPP', nivel: 'bronce', logo: 'cipp.webp', url: 'https://www.facebook.com/share/19ZynLA1rw/' },
+    { nombre: 'Cafetería AlfonsoZ', nivel: 'bronce', logo: 'alfonsoz.webp', url: 'https://www.instagram.com/cafeteria.alfonsoz' },
   ] as Patrocinador[],
 
   patrocinio: {
