@@ -52,7 +52,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: '¿Por dónde es la ruta?',
-    respuesta: `Todas las distancias salen y llegan al ${CONFIG.sede.nombre} y recorren las calles de El Moral: Reforma Poniente, Al Moral y, en 5 y 10 km, el Periférico Arco Sur. El mapa está en la sección «La carrera». La ruta estará marcada y habrá personal de apoyo.`,
+    respuesta: `Todas las distancias salen y llegan al ${CONFIG.sede.nombre} y recorren las calles de El Moral: Adolfo López Mateos, Álvaro Obregón Sur y el Periférico Arco Sur (libramiento), donde la carrera usa el cuerpo norte completo, con un carril para cada sentido. El mapa está en la sección «La carrera». La ruta estará marcada y habrá personal de apoyo.`,
   },
   {
     pregunta: '¿Cómo llego y dónde me estaciono?',

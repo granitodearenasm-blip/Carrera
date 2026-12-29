@@ -13,7 +13,7 @@ const DISTANCIAS = [
     ko: '제주',
     salida: '7:25',
     hidratacion: [2.5],
-    calles: 'Reforma Pte. y Al Moral, ida y vuelta.',
+    calles: 'Obregón Sur y el Periférico (libramiento) hasta la altura de La Rosa; regresas por el mismo camino.',
     para: 'Ideal si vas empezando o si corres con tu familia.',
   },
   {
@@ -22,7 +22,7 @@ const DISTANCIAS = [
     ko: '서울',
     salida: '7:15',
     hidratacion: [2.5],
-    calles: 'Reforma Pte., Al Moral y un tramo del Periférico Arco Sur, con dos retornos; regresas por Al Moral.',
+    calles: 'Obregón Sur y el Periférico (libramiento) hasta cerca de Al Moral; regresas por el mismo camino.',
     para: 'Un reto cómodo si ya trotas de vez en cuando.',
   },
   {
@@ -31,7 +31,7 @@ const DISTANCIAS = [
     ko: '부산',
     salida: '7:00',
     hidratacion: [2.5, 5, 7.5],
-    calles: 'Reforma Pte., Al Moral y el Periférico Arco Sur de un extremo a otro; regresas por Al Moral.',
+    calles: 'Obregón Sur y el Periférico (libramiento) de un extremo al otro, con tres retornos; regresas por Obregón.',
     para: 'Para quienes ya entrenan y quieren medir su marca.',
   },
 ];
