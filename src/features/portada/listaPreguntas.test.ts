@@ -17,6 +17,9 @@ describe('preguntas frecuentes', () => {
     expect(texto).toContain(CONFIG.pago.clabe);
     expect(texto).toContain(CONFIG.pago.titular);
   });
+  it('dice todos los puntos de venta para pagar en efectivo', () => {
+    for (const p of CONFIG.puntosVenta) expect(texto).toContain(p.nombre);
+  });
   it('no hay preguntas repetidas', () => {
     expect(new Set(PREGUNTAS.map((p) => p.pregunta)).size).toBe(PREGUNTAS.length);
   });

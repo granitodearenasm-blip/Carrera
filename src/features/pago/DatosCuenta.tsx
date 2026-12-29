@@ -35,10 +35,20 @@ export function DatosCuenta({ folio, className = '' }: { folio?: number; classNa
           </div>
         ) : null}
       </dl>
-      <p className="mt-3 border-t-[1.5px] border-line pt-3 text-small">
-        <strong>En efectivo:</strong> {efectivo}
-        {folio ? ', diciendo tu folio' : ''}.
-      </p>
+      <div className="mt-3 border-t-[1.5px] border-line pt-3 text-small">
+        <p>
+          <strong>En efectivo:</strong> {efectivo}
+          {folio ? ', diciendo tu folio' : ''}.
+        </p>
+        <ul className="mt-2 space-y-1.5">
+          {CONFIG.puntosVenta.map((p) => (
+            <li key={p.nombre}>
+              <strong>{p.nombre}</strong>
+              <span className="block text-fg-muted">{p.direccion}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

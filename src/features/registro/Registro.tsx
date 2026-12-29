@@ -53,7 +53,11 @@ export function Registro() {
       titulo="Inscríbete y elige tu número"
       entrada={
         <>
-          <strong className="text-fg">{pesos(PRECIO)} por corredor</strong>, solo o en grupo. Te toma unos minutos y tu número queda apartado al instante.
+          <strong className="text-fg">{pesos(PRECIO)} por corredor</strong>, solo o en grupo. Te toma unos minutos y tu número queda apartado al instante. También puedes{' '}
+          <a href="#puntos-de-venta" className="font-semibold text-link underline underline-offset-4">
+            inscribirte en persona
+          </a>
+          .
         </>
       }
       tone="sunken"

@@ -25,7 +25,8 @@ En el orden en que alguien decide inscribirse (patrón "Event Landing" de `ui-ux
 6. **Patrocinadores**: cada uno como un dorsal marino (`DorsalPatrocinador`) con su logo en silueta; platino en grande y primero, luego oro, plata y bronce, sin nombrar el nivel. Después, la invitación a patrocinar. Los logos se repiten en el pie y en la confirmación.
 7. **Quién organiza**: Granito de Arena, con datos y proyectos.
 8. **Inscríbete**: "Así de fácil", qué incluye y el asistente.
-9. **Preguntas frecuentes** y pie con reglamento y aviso de privacidad.
+9. **Inscríbete en persona**: los puntos de venta autorizados (`CONFIG.puntosVenta`), cómo llegar y qué llevar.
+10. **Preguntas frecuentes** y pie con reglamento y aviso de privacidad.
 
 **Voz**: segunda persona, voz activa, frases cortas; los botones dicen lo que hacen. Nada inventado: lo que falta va con `<Pendiente>`.
 

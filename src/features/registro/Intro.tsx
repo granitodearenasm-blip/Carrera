@@ -20,7 +20,7 @@ const PASOS = [
     texto: `Del ${CONFIG.numeros.minimo} al ${CONFIG.numeros.maximo}, en un tablero que se actualiza en tiempo real. Queda apartado para ti mientras llenas tus datos.`,
   },
   { titulo: 'Llena tus datos', texto: 'Nombre, distancia, talla y un contacto de emergencia. Si es en grupo, los de cada corredor.' },
-  { titulo: `Paga en ${CONFIG.pago.diasParaPagar} días`, texto: 'Por transferencia o en los locales que nos apoyan. No hay cobros en la página.' },
+  { titulo: `Paga en ${CONFIG.pago.diasParaPagar} días`, texto: 'Por transferencia, o en efectivo en nuestros puntos de venta autorizados. No hay cobros en la página.' },
 ];
 
 /** Antes del asistente: cómo funciona y qué incluye, para inscribirse sin dudas. */

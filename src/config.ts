@@ -62,10 +62,14 @@ export const CONFIG = {
     banco: 'BBVA',
     clabe: '012650015441587670',
     titular: 'Angélica García Morales',
-    efectivo: 'en los locales que nos apoyan',
+    efectivo: 'en nuestros puntos de venta autorizados',
     whatsapp: '',
     diasParaPagar: 4,
   },
+
+  /* 🏪 PUNTOS DE VENTA AUTORIZADOS: inscripción en persona y pago en efectivo
+     ✏️ Para agregar otro, copia el renglón. Se muestran en «Inscríbete en persona», en las instrucciones de pago y en las preguntas frecuentes. */
+  puntosVenta: [{ nombre: 'Atelier Haus', direccion: 'Libertad Ote. 3012, Col. Los Dicios, 74080 San Martín Texmelucan de Labastida, Pue.' }] as PuntoVenta[],
 
   /* 🔢 NÚMEROS DE CORREDOR (cada participante elige el suyo)
      Si cambias el rango o los reservados, cámbialos también en la tabla `ajustes` de Supabase. */
@@ -156,6 +160,7 @@ export const CONFIG = {
 };
 /* ======================== FIN DE CONFIGURACIÓN ======================== */
 
+export type PuntoVenta = { nombre: string; direccion: string };
 export type NivelPatrocinio = 'platino' | 'oro' | 'plata' | 'bronce';
 export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; url?: string; fueraDeCupo?: boolean };
 

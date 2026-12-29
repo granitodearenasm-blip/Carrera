@@ -8,6 +8,7 @@ export type Pregunta = { pregunta: string; respuesta: string; pendiente?: string
 
 const precio = pesos(CONFIG.categorias[0]?.precio ?? 0);
 const dias = CONFIG.pago.diasParaPagar;
+const puntos = CONFIG.puntosVenta.map((p) => `${p.nombre} (${p.direccion.replace(/\.$/, '')})`).join('; ');
 
 export const PREGUNTAS: Pregunta[] = [
   {
@@ -15,9 +16,12 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta: `${precio} por corredor en cualquier distancia. Incluye tu número con tu nombre, playera oficial dry-fit, una tote bag con sorpresas de algunos patrocinadores, medalla al cruzar la meta, hidratación en la ruta y un snack de fruta al finalizar.`,
   },
   {
+    pregunta: '¿Puedo inscribirme en persona?',
+    respuesta: `Sí, en nuestros puntos de venta autorizados: ${puntos}. Lleva los datos de cada corredor, un contacto de emergencia y el pago en efectivo.`,
+  },
+  {
     pregunta: '¿Cómo y cuándo pago?',
-    respuesta: `Primero te inscribes y apartas tu número; no pagas nada en la página. Después tienes ${dias} días para pagar por transferencia a ${CONFIG.pago.banco}, CLABE ${CONFIG.pago.clabe} a nombre de ${CONFIG.pago.titular}, con tu folio como concepto, o en efectivo ${CONFIG.pago.efectivo}. No aceptamos tarjeta.`,
-    pendiente: 'lista de locales para pagar en efectivo',
+    respuesta: `Primero te inscribes y apartas tu número; no pagas nada en la página. Después tienes ${dias} días para pagar por transferencia a ${CONFIG.pago.banco}, CLABE ${CONFIG.pago.clabe} a nombre de ${CONFIG.pago.titular}, con tu folio como concepto, o en efectivo ${CONFIG.pago.efectivo}: ${puntos}. No aceptamos tarjeta.`,
   },
   {
     pregunta: '¿Cómo sé que recibieron mi pago?',

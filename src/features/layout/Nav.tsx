@@ -15,6 +15,7 @@ export const SECCIONES = [
   ['sede', 'La sede'],
   ['carrera', 'La carrera'],
   ['patrocinadores', 'Patrocinadores'],
+  ['puntos-de-venta', 'En persona'],
   ['preguntas', 'Preguntas'],
 ] as const;
 

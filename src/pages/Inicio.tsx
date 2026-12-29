@@ -8,13 +8,14 @@ import { Carrera } from '../features/portada/Carrera';
 import { Patrocinadores } from '../features/portada/Patrocinadores';
 import { Organizador } from '../features/portada/Organizador';
 import { Preguntas } from '../features/portada/Preguntas';
+import { PuntosInscripcion } from '../features/portada/PuntosInscripcion';
 import { Registro } from '../features/registro/Registro';
 import { capturarReferido } from '../features/registro/referido';
 import { useEffect } from 'react';
 
 /**
  * La portada, en el orden en que alguien decide inscribirse: qué es, por qué, dónde, cómo es el día,
- * quién lo respalda, quién organiza, la inscripción y las dudas que quedan.
+ * quién lo respalda, quién organiza, la inscripción (en la página o en persona) y las dudas que quedan.
  */
 export default function Inicio() {
   useEffect(capturarReferido, []);
@@ -30,6 +31,7 @@ export default function Inicio() {
         <Patrocinadores />
         <Organizador />
         <Registro />
+        <PuntosInscripcion />
         <Preguntas />
       </main>
       <Footer />

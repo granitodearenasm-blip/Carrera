@@ -12,7 +12,7 @@ const GARANTIAS: { Icono: LucideIcon; titulo: string; texto: string }[] = [
   {
     Icono: HandCoins,
     titulo: 'Pagas después, sin cobros en línea',
-    texto: `Te inscribes primero y tienes ${CONFIG.pago.diasParaPagar} días para pagar por transferencia o en locales aliados.`,
+    texto: `Te inscribes primero y tienes ${CONFIG.pago.diasParaPagar} días para pagar por transferencia o en efectivo en puntos de venta autorizados.`,
   },
 ];
 
