@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Miembro } from '../../services/supabase/equipo';
 import type { Gasto, Patrocinio } from '../../services/supabase/finanzas';
 import type { InscripcionPanel } from '../../services/supabase/panel';
-import { balance, desempenoEquipo, gastosPorCategoria, porCanal, sugerirCodigo } from './cuentas';
+import { balance, desempenoEquipo, porCanal, sugerirCodigo } from './cuentas';
 
 const miembro = (id: string, nombre: string): Miembro => ({ id, tipo: 'persona', nombre, codigo: id, clave: `k-${id}`, activo: true, creado: new Date() });
 const ins = (estadoPago: InscripcionPanel['estadoPago'], corredores: number, equipoId: string | null = null): InscripcionPanel =>
   ({ estadoPago, total: corredores * 350, equipoId, corredores: Array.from({ length: corredores }, () => ({})) }) as InscripcionPanel;
 const pat = (monto: number, estado: Patrocinio['estado']) => ({ monto, estado }) as Patrocinio;
-const gasto = (monto: number, categoria = 'Otro') => ({ monto, categoria }) as Gasto;
+const gasto = (monto: number, pagado = 0) => ({ monto, pagado }) as Gasto;
 
 describe('equipo', () => {
   const lista = [ins('pagado', 2, 'a'), ins('pendiente', 1, 'a'), ins('cancelado', 5, 'a'), ins('pagado', 3, 'b'), ins('pagado', 4)];
@@ -37,7 +37,10 @@ describe('balance', () => {
     expect(b.porViajero).toBe(0);
     expect(b.faltaPorViajero).toBeNull();
   });
-  it('suma gastos por categoría', () => expect(gastosPorCategoria([gasto(100, 'Playeras'), gasto(50, 'Playeras'), gasto(20)])).toEqual({ Playeras: 150, Otro: 20 }));
+  it('un gasto a medio pagar se descuenta completo, y aparte se sabe cuánto se ha pagado', () => {
+    const b = balance(lista, [], [gasto(1000, 400), gasto(500, 500), gasto(200)], { viajeros: 10, costoPorViajero: null });
+    expect(b).toMatchObject({ gastos: 1700, gastosPagados: 900, neto: 3500 - 1700 });
+  });
 });
 
 describe('códigos de invitación', () => {

@@ -39,7 +39,9 @@ export type Balance = {
   patrociniosCobrados: number;
   patrociniosComprometidos: number;
   gastos: number;
-  /** Cobrado (inscripciones + patrocinios) menos gastos */
+  /** De los gastos, lo que ya se pagó */
+  gastosPagados: number;
+  /** Cobrado (inscripciones + patrocinios) menos todos los gastos, aunque falte pagarlos */
   neto: number;
   porViajero: number;
   /** Lo que falta por viajero para cubrir su viaje; null si el costo no está confirmado */
@@ -78,16 +80,13 @@ export function balance(lista: InscripcionPanel[], patrocinios: Patrocinio[], ga
     patrociniosCobrados,
     patrociniosComprometidos,
     gastos: totalGastos,
+    gastosPagados: suma(gastos, (g) => g.pagado),
     neto,
     porViajero,
     faltaPorViajero: viaje.costoPorViajero === null ? null : Math.max(0, viaje.costoPorViajero - porViajero),
     netoProyectado,
     porViajeroProyectado: Math.max(0, netoProyectado) / n,
   };
-}
-
-export function gastosPorCategoria(gastos: Gasto[]): Record<string, number> {
-  return gastos.reduce<Record<string, number>>((m, g) => ((m[g.categoria] = (m[g.categoria] ?? 0) + g.monto), m), {});
 }
 
 /** Código para alguien nuevo: su nombre, corto y sin repetir uno que ya exista. */

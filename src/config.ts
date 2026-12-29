@@ -126,11 +126,11 @@ export const CONFIG = {
       logo: 'colegio-renacimiento.webp',
       url: 'https://www.facebook.com/share/1K9ey9Enku/',
     },
-    { nombre: 'Ferchis', nivel: 'plata', logo: 'ferchis-rosa.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
     { nombre: 'Monokroma', nivel: 'plata', logo: 'monokroma-logo.png', url: 'https://www.instagram.com/monokroma_sm/' },
     // Plan especial de patrocinio: se muestran como Plata, pero no ocupan uno de sus lugares
     { nombre: 'Rescate Táctico', nivel: 'plata', logo: 'rescate-tactico.webp', url: 'https://www.tiktok.com/@rescate.tactico', fueraDeCupo: true },
     { nombre: 'Atelier Haus', nivel: 'plata', logo: 'atelier-haus.webp', url: 'https://www.instagram.com/atelierhaus.pue', fueraDeCupo: true },
+    { nombre: 'Ferchis', nivel: 'bronce', logo: 'ferchis-rosa.webp', url: 'https://www.instagram.com/ferchiscrepas/' },
     { nombre: 'Distribuidora CIPP', nivel: 'bronce', logo: 'cipp.webp', url: 'https://www.facebook.com/share/19ZynLA1rw/' },
     { nombre: 'Cafetería AlfonsoZ', nivel: 'bronce', logo: 'alfonsoz.webp', url: 'https://www.instagram.com/cafeteria.alfonsoz' },
   ] as Patrocinador[],
@@ -150,8 +150,6 @@ export const CONFIG = {
   equipo: {
     // ✏️ Insignias que gana un miembro al llegar a estos corredores inscritos con su link.
     insignias: [5, 10, 25, 50],
-    // ✏️ Categorías para clasificar los gastos.
-    categoriasGasto: ['Playeras', 'Medallas', 'Permisos', 'Cronometraje', 'Hidratación', 'Publicidad', 'Logística', 'Otro'],
     // ✏️ Mensaje que comparte cada miembro por WhatsApp junto con su link.
     mensaje: '¡Corre conmigo el HANGUK RUN! 3K, 5K o 10K el 7 de febrero en El Moral. Cada inscripción ayuda a que jóvenes de Texmelucan viajen a Corea:',
   },

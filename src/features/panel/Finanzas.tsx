@@ -3,8 +3,8 @@ import { CONFIG } from '../../config';
 import { pesos } from '../../shared/format';
 import type { Gasto, Patrocinio } from '../../services/supabase/finanzas';
 import type { InscripcionPanel } from '../../services/supabase/panel';
-import { Barras, Bloque, Cifra, Cifras, Encabezado } from './Cifras';
-import { balance, gastosPorCategoria } from './cuentas';
+import { Bloque, Cifra, Cifras, Encabezado } from './Cifras';
+import { balance } from './cuentas';
 import { Gastos, Patrocinios } from './Movimientos';
 
 /** Barra de avance de una meta, con el porcentaje escrito. */
@@ -26,7 +26,6 @@ function Avance({ valor, meta, etiqueta }: { valor: number; meta: number; etique
 export function Finanzas({ lista, patrocinios, gastos, recargar }: { lista: InscripcionPanel[]; patrocinios: Patrocinio[]; gastos: Gasto[]; recargar: () => void }) {
   const b = useMemo(() => balance(lista, patrocinios, gastos, CONFIG.viaje), [lista, patrocinios, gastos]);
   const { viajeros, costoPorViajero } = CONFIG.viaje;
-  const ingresos = b.inscripcionesCobradas + b.patrociniosCobrados;
 
   return (
     <div className="space-y-6">
@@ -34,7 +33,7 @@ export function Finanzas({ lista, patrocinios, gastos, recargar }: { lista: Insc
       <Cifras className="sm:grid-cols-2 xl:grid-cols-4">
         <Cifra valor={pesos(b.inscripcionesCobradas)} etiqueta="Inscripciones pagadas" nota={`+ ${pesos(b.inscripcionesPorCobrar)} por cobrar`} />
         <Cifra valor={pesos(b.patrociniosCobrados)} etiqueta="Patrocinios cobrados" nota={`+ ${pesos(b.patrociniosComprometidos)} comprometidos`} />
-        <Cifra valor={pesos(b.gastos)} etiqueta="Gastos" nota={ingresos ? `${Math.round((b.gastos / ingresos) * 100)} % de lo cobrado` : undefined} />
+        <Cifra valor={pesos(b.gastos)} etiqueta="Gastos" nota={b.gastos > 0 ? `${pesos(b.gastosPagados)} ya pagados, faltan ${pesos(b.gastos - b.gastosPagados)}` : undefined} />
         <Cifra valor={pesos(b.neto)} etiqueta="Queda para el viaje" tono={b.neto < 0 ? 'danger' : 'success'} nota={b.neto < 0 ? 'Los gastos aún superan lo cobrado' : undefined} />
       </Cifras>
 
@@ -65,10 +64,7 @@ export function Finanzas({ lista, patrocinios, gastos, recargar }: { lista: Insc
 
       <div className="grid gap-6 2xl:grid-cols-2">
         <Patrocinios patrocinios={patrocinios} recargar={recargar} />
-        <div className="space-y-4">
-          <Gastos gastos={gastos} recargar={recargar} />
-          {gastos.length ? <Barras titulo="Gastos por categoría (pesos)" orden={CONFIG.equipo.categoriasGasto} conteo={gastosPorCategoria(gastos)} /> : null}
-        </div>
+        <Gastos gastos={gastos} recargar={recargar} />
       </div>
     </div>
   );

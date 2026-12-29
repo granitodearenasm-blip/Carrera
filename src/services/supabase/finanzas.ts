@@ -4,7 +4,8 @@ import { errorDe, requireSupabase } from './client';
 
 export type EstadoPatrocinio = 'comprometido' | 'cobrado';
 export type Patrocinio = { id: string; patrocinador: string; monto: number; estado: EstadoPatrocinio; notas: string; creado: Date };
-export type Gasto = { id: string; concepto: string; categoria: string; monto: number; fecha: Date };
+/** `pagado`: pesos que ya se pagaron de ese gasto (de 0 al monto). */
+export type Gasto = { id: string; concepto: string; monto: number; pagado: number };
 
 export async function listarPatrocinios(): Promise<Patrocinio[]> {
   const { data, error } = await requireSupabase().from('patrocinios').select('id, patrocinador, monto, estado, notas, creado').order('creado', { ascending: false });
@@ -28,14 +29,19 @@ export async function borrarPatrocinio(id: string) {
 }
 
 export async function listarGastos(): Promise<Gasto[]> {
-  const { data, error } = await requireSupabase().from('gastos').select('id, concepto, categoria, monto, fecha').order('fecha', { ascending: false });
+  const { data, error } = await requireSupabase().from('gastos').select('id, concepto, monto, pagado').order('creado', { ascending: false });
   if (error) throw errorDe(error);
-  // fecha es un día sin hora: se lee a mediodía para no cambiar de día
-  return (data as (Omit<Gasto, 'fecha'> & { fecha: string })[]).map((f) => ({ ...f, fecha: new Date(`${f.fecha}T12:00:00`) }));
+  return data as Gasto[];
 }
 
-export async function agregarGasto(g: { concepto: string; categoria: string; monto: number }) {
+export async function agregarGasto(g: { concepto: string; monto: number }) {
   const { error } = await requireSupabase().from('gastos').insert({ ...g, concepto: g.concepto.trim() });
+  if (error) throw errorDe(error);
+}
+
+/** Deja anotado cuánto se ha pagado en total de un gasto (no se suma a lo anterior). */
+export async function anotarPagado(id: string, pagado: number) {
+  const { error } = await requireSupabase().from('gastos').update({ pagado }).eq('id', id);
   if (error) throw errorDe(error);
 }
 

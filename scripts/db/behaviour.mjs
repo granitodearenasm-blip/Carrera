@@ -230,6 +230,14 @@ await espera(
   true,
 );
 
+console.log('— Pagos de los gastos (0007)');
+const pagar = (n) => `update public.gastos set pagado = ${n} where concepto = 'Playeras' returning pagado`;
+await espera('un gasto nuevo empieza sin pagar', ORG, `select pagado from public.gastos where concepto = 'Playeras'`, true, (r) => r.rows[0].pagado === 0);
+await espera('la organizadora anota cuánto se ha pagado', ORG, pagar(500), true, (r) => r.rows[0].pagado === 500);
+await espera('no se anota más de lo que cuesta', ORG, pagar(1201), false);
+await espera('ni una cantidad negativa', ORG, pagar(-1), false);
+await espera('un visitante no cambia lo pagado', ANA, pagar(1200), true, (r) => r.rows.length === 0);
+
 console.log('— Códigos de negocios (0006)');
 await espera('la organizadora da de alta un negocio', ORG, `insert into public.equipo (nombre, codigo, tipo) values ('Café El Moral', 'cafe-el-moral', 'negocio')`, true);
 await espera('un código no se repite entre equipo y negocios', ORG, `insert into public.equipo (nombre, codigo, tipo) values ('Otro', 'sofia', 'negocio')`, false);

@@ -14,7 +14,7 @@ Esquema completo: [`supabase/migrations/`](../supabase/migrations/). Pruebas de 
 | `organizadores` | Cuentas que pueden entrar al panel | Cada organizador ve su fila | Solo desde el SQL Editor |
 | `equipo` | Quienes venden inscripciones con su código: Equipo Hanguk (0003, `tipo` = `persona`) y negocios (0006, `tipo` = `negocio`): `nombre`, `codigo` (se escribe en el paso 4 o llega con el link `/?ref=codigo`), `clave` privada (link de sus números, `/equipo/<clave>`, la genera la base), `activo`. `inscripciones.equipo_id` dice quién vendió cada inscripción; el organizador puede corregirlo | Organizadores | Organizadores (menos `clave`) |
 | `patrocinios` | Dinero de patrocinadores (0003): `patrocinador`, `monto`, `estado` (`comprometido`/`cobrado`), `notas` | Organizadores | Organizadores |
-| `gastos` | Gastos de la carrera (0003): `concepto`, `categoria`, `monto`, `fecha` | Organizadores | Organizadores |
+| `gastos` | Gastos de la carrera (0003): `concepto`, `monto` y `pagado` (0007: cuánto se ha pagado, de 0 al monto). `categoria` y `fecha` ya no se muestran | Organizadores | Organizadores |
 
 Un apartado vencido sigue en `tablero` con su hora: la página lo trata como libre (pasaron más de `minutos_apartado`) y el siguiente que lo aparte lo reemplaza.
 
@@ -65,6 +65,7 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `0004_liberar_vencidas.sql` | Función `liberar_vencidas` y su tarea `liberar-vencidas` en pg_cron (cada 15 min): libera los números de quien no pagó ni avisó a tiempo |
 | `0005_carta_responsiva.sql` | `ajustes.version_responsiva`; `corredores.acepto_responsiva` y `version_responsiva`; `confirmar_inscripcion` exige la aceptación de cada corredor |
 | `0006_codigos_negocios.sql` | `equipo.tipo` (persona o negocio); función `validar_codigo`; los organizadores corrigen `inscripciones.equipo_id`; `mi_equipo` solo para personas. Va **antes** de publicar el sitio |
+| `0007_gastos_pagado.sql` | `gastos.pagado`: cuánto se ha pagado de cada gasto. Va **antes** de publicar el sitio |
 
 ## Migraciones nuevas
 
