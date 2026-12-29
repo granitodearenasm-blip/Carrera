@@ -18,7 +18,7 @@ const ANA = '00000000-0000-0000-0000-00000000000a'; // visitante anónima
 const BETO = '00000000-0000-0000-0000-00000000000b'; // otro visitante
 const ORG = '00000000-0000-0000-0000-0000000000f0'; // organizadora
 await db.exec(`insert into auth.users (id, is_anonymous) values ('${ANA}', true), ('${BETO}', true), ('${ORG}', false);
-               insert into public.organizadores (user_id, nombre) values ('${ORG}', 'Panel');`);
+               insert into public.organizadores (user_id, nombre, principal) values ('${ORG}', 'Panel', true);`);
 
 let fallas = 0;
 const como = async (user, sql) => {
@@ -291,7 +291,7 @@ console.log('— Cuentas de apoyo (0008)');
 const APOYO = '00000000-0000-0000-0000-0000000000a0';
 await db.exec(`insert into auth.users (id, is_anonymous) values ('${APOYO}', false); insert into public.apoyos (user_id, nombre) values ('${APOYO}', 'Apoyo');`);
 const acceso = (quien, esperado) => espera(`acceso de la cuenta: ${esperado}`, quien, 'select public.mi_acceso() a', true, (r) => r.rows[0].a === esperado);
-await acceso(ORG, 'organizador');
+await acceso(ORG, 'principal');
 await acceso(APOYO, 'apoyo');
 await acceso(ANA, null);
 const faltan = 'select * from public.faltan_de_pagar()';
@@ -316,6 +316,45 @@ await espera('apoyo no marca pagos', APOYO, `select public.cambiar_estado_pago((
 );
 await espera('nadie se da acceso solo', ANA, `insert into public.apoyos (user_id) values ('${ANA}')`, false);
 await espera('ya no hay páginas privadas del equipo', ORG, 'select public.mi_equipo(gen_random_uuid())', false);
+
+console.log('— Solicitudes de acceso y permisos (0009)');
+const [NUEVA, OTRA] = ['00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c2'];
+await db.exec(`insert into auth.users (id, email, is_anonymous) values ('${NUEVA}', 'nueva@example.com', false), ('${OTRA}', 'otra@example.com', false);`);
+const cambiar = (cuenta, nuevo) => `select public.cambiar_acceso('${cuenta}', '${nuevo}')`;
+const error = (codigo) => (r) => r.error.includes(codigo);
+await espera('un visitante anónimo no pide acceso', ANA, `select public.solicitar_acceso('Ana López')`, false, error('sin-sesion'));
+await espera('sin sesión tampoco', null, `select public.solicitar_acceso('Ana López')`, false);
+await espera('el nombre es obligatorio', NUEVA, `select public.solicitar_acceso('  ')`, false, error('datos-invalidos'));
+await espera('una cuenta nueva pide acceso', NUEVA, `select public.solicitar_acceso('  Nueva   Persona ')`, true);
+await espera('…puede repetirlo sin duplicarse', NUEVA, `select public.solicitar_acceso('Nueva Persona')`, true);
+await acceso(NUEVA, 'pendiente');
+await espera('…y mientras no la aprueben NO ve a los corredores', NUEVA, faltan, false, error('sin-permiso'));
+await espera('…ni las inscripciones', NUEVA, 'select count(*)::int n from public.inscripciones', true, (r) => r.rows[0].n === 0);
+await espera('…ni la tabla de solicitudes', NUEVA, 'select * from public.solicitudes_acceso', false);
+await espera('…ni se aprueba sola', NUEVA, cambiar(NUEVA, 'organizador'), false, error('sin-permiso'));
+await espera('apoyo no aprueba', APOYO, cambiar(NUEVA, 'apoyo'), false, error('sin-permiso'));
+await espera('la principal ve la solicitud con su correo', ORG, 'select * from public.listar_accesos()', true, (r) =>
+  r.rows.some((x) => x.user_id === NUEVA && x.nombre === 'Nueva Persona' && x.correo === 'nueva@example.com' && x.acceso === 'pendiente'),
+);
+await espera('…y la aprueba', ORG, cambiar(NUEVA, 'apoyo'), true);
+await acceso(NUEVA, 'apoyo');
+await espera('…ya ve quienes faltan de pagar', NUEVA, faltan, true);
+await espera('…pero no la lista completa', NUEVA, 'select count(*)::int n from public.inscripciones', true, (r) => r.rows[0].n === 0);
+await espera('con acceso ya no se pide otra vez', NUEVA, `select public.solicitar_acceso('Nueva Persona')`, false, error('ya-tiene-acceso'));
+await espera('la principal le da todo el panel', ORG, cambiar(NUEVA, 'organizador'), true);
+await acceso(NUEVA, 'organizador');
+await espera('…ve las inscripciones', NUEVA, 'select count(*)::int n from public.inscripciones', true, (r) => r.rows[0].n > 0);
+await espera('…pero no la lista de accesos', NUEVA, 'select * from public.listar_accesos()', false, error('sin-permiso'));
+await espera('…ni cambia permisos', NUEVA, cambiar(APOYO, 'ninguno'), false, error('sin-permiso'));
+await espera('…ni se hace principal', NUEVA, `update public.organizadores set principal = true where user_id = '${NUEVA}'`, false);
+await espera('la cuenta principal no se quita desde el panel', ORG, cambiar(ORG, 'ninguno'), false, error('cuenta-principal'));
+await espera('un permiso que no existe se rechaza', ORG, cambiar(NUEVA, 'principal'), false, error('datos-invalidos'));
+await espera('no se da acceso a quien no lo pidió', ORG, cambiar(OTRA, 'apoyo'), false, error('no-existe'));
+await espera('se regresa a solo consulta', ORG, cambiar(NUEVA, 'apoyo'), true);
+await acceso(NUEVA, 'apoyo');
+await espera('…y se le quita el acceso', ORG, cambiar(NUEVA, 'ninguno'), true);
+await acceso(NUEVA, null);
+await espera('…deja de ver la lista', NUEVA, faltan, false, error('sin-permiso'));
 
 console.log(fallas ? `\n${fallas} prueba(s) de base de datos fallaron` : '\nBase de datos: todo bien');
 process.exit(fallas ? 1 : 0);

@@ -1,4 +1,4 @@
-import { ClipboardList, House, LogOut, PiggyBank, RotateCw, Store } from 'lucide-react';
+import { ClipboardList, House, LogOut, PiggyBank, RotateCw, Store, Users } from 'lucide-react';
 import { miles } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { salir } from '../../services/supabase/auth';
@@ -8,6 +8,7 @@ const SECCIONES = [
   { id: 'inscripciones', label: 'Inscripciones', icon: ClipboardList },
   { id: 'negocios', label: 'Negocios', icon: Store },
   { id: 'finanzas', label: 'Finanzas', icon: PiggyBank },
+  { id: 'accesos', label: 'Accesos', icon: Users },
 ] as const;
 
 export type SeccionPanel = (typeof SECCIONES)[number]['id'];
@@ -18,6 +19,8 @@ export function Menu({
   activa,
   ir,
   porRevisar,
+  principal,
+  porAprobar,
   correo,
   actualizar,
   cargando,
@@ -25,15 +28,22 @@ export function Menu({
   activa: SeccionPanel;
   ir: (s: SeccionPanel) => void;
   porRevisar: number;
+  /** Solo una cuenta principal ve Accesos */
+  principal: boolean;
+  porAprobar: number;
   correo: string;
   actualizar: () => void;
   cargando: boolean;
 }) {
+  const avisos: Partial<Record<SeccionPanel, { n: number; texto: string }>> = {
+    inscripciones: { n: porRevisar, texto: 'pagos por revisar' },
+    accesos: { n: porAprobar, texto: 'solicitudes por aprobar' },
+  };
   return (
     <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
       <nav aria-label="Secciones del panel">
         <ul className="flex flex-wrap gap-1 lg:flex-col">
-          {SECCIONES.map(({ id, label, icon: Icono }) => (
+          {SECCIONES.filter((s) => principal || s.id !== 'accesos').map(({ id, label, icon: Icono }) => (
             <li key={id} className="shrink-0">
               <button
                 type="button"
@@ -45,10 +55,10 @@ export function Menu({
               >
                 <Icono size={18} aria-hidden="true" strokeWidth={2.4} />
                 {label}
-                {id === 'inscripciones' && porRevisar ? (
+                {avisos[id]?.n ? (
                   <span className="ml-auto rounded-pill bg-info-soft px-2 text-[0.8125rem] text-info tabular-nums">
-                    {miles(porRevisar)}
-                    <span className="sr-only"> pagos por revisar</span>
+                    {miles(avisos[id].n)}
+                    <span className="sr-only"> {avisos[id].texto}</span>
                   </span>
                 ) : null}
               </button>

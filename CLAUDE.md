@@ -48,7 +48,7 @@ Sitio de la carrera con causa de Granito de Arena (3K, 5K y 10K, 7 feb 2027): po
 - Toda escritura pública pasa por funciones RPC de Supabase (`apartar_numero`, `soltar_numero`, `confirmar_inscripcion`, `reportar_pago`); el total lo calcula la base de datos, nunca se confía en el precio que manda la página.
 - Si cambia precio, rango de números, reservados, minutos de apartado o la versión de la carta responsiva (`CONFIG.responsiva`) en `config.ts`, cambiar también la tabla `ajustes` (nueva migración).
 - Migraciones de `supabase/migrations/`: las ejecuta el dueño a mano, en orden. Cada una nueva va también en `docs/data-model.md` y se comprueba con `npm run check:db`.
-- Datos personales (inscripciones, corredores) solo los leen los organizadores (`es_organizador()`). Las cuentas de apoyo ven únicamente lo que devuelve `faltan_de_pagar()` (nombre, número, teléfono, total, fecha); nunca exponerlos en tablas o vistas públicas.
+- Datos personales (inscripciones, corredores) solo los leen los organizadores (`es_organizador()`). Las cuentas de apoyo ven únicamente lo que devuelve `faltan_de_pagar()` (nombre, número, teléfono, total, fecha) y las pendientes de aprobar, nada; nunca exponerlos en tablas o vistas públicas.
 - Textos marcados `[POR CONFIRMAR]` o `<Pendiente>`: no inventar el dato, dejarlo pendiente.
 - Si el cambio toca la compilación, correr también `npm run build`.
 

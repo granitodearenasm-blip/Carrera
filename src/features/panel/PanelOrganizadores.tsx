@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alerta } from '../../shared/ui/Alerta';
 import { Spinner } from '../../shared/ui/Spinner';
+import { listarAccesos, type CuentaPanel } from '../../services/supabase/accesos';
 import { listarEquipo, type Miembro } from '../../services/supabase/equipo';
 import { listarGastos, listarPatrocinios, type Gasto, type Patrocinio } from '../../services/supabase/finanzas';
 import { listarInscripciones, type InscripcionPanel } from '../../services/supabase/panel';
+import { Accesos } from './Accesos';
 import { porRevisar, SIN_FILTROS, type Filtros } from './estadisticas';
 import { Finanzas } from './Finanzas';
 import { InicioPanel } from './InicioPanel';
@@ -12,30 +14,30 @@ import { esSeccion, Menu, type SeccionPanel } from './Menu';
 import { PanelInscripciones } from './PanelInscripciones';
 import { Vendedores } from './Vendedores';
 
-type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[] };
+type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[]; cuentas: CuentaPanel[] };
 
 /** A quién se le puede asignar una venta: los negocios, y las personas del equipo anterior solo si ya vendieron. */
 const conVentas = ({ equipo, lista }: Datos) => equipo.filter((m) => m.tipo === 'negocio' || lista.some((i) => i.equipoId === m.id));
 
 /** El panel ya con sesión de organizador: carga todo una vez y lo reparte en secciones (?ver=…). */
-export function PanelOrganizadores({ correo }: { correo: string }) {
+export function PanelOrganizadores({ correo, principal }: { correo: string; principal: boolean }) {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [filtros, setFiltros] = useState<Filtros>(SIN_FILTROS);
   const [params, setParams] = useSearchParams();
   const ver = params.get('ver');
-  const seccion = esSeccion(ver) ? ver : 'inicio';
+  const seccion = esSeccion(ver) && (principal || ver !== 'accesos') ? ver : 'inicio';
 
   const cargar = useCallback(() => {
-    Promise.all([listarInscripciones(), listarEquipo(), listarPatrocinios(), listarGastos()])
-      .then(([lista, equipo, patrocinios, gastos]) => {
-        setDatos({ lista, equipo, patrocinios, gastos });
+    Promise.all([listarInscripciones(), listarEquipo(), listarPatrocinios(), listarGastos(), principal ? listarAccesos() : []])
+      .then(([lista, equipo, patrocinios, gastos, cuentas]) => {
+        setDatos({ lista, equipo, patrocinios, gastos, cuentas });
         setError('');
       })
       .catch(() => setError('No pudimos cargar el panel. Revisa tu conexión y vuelve a intentarlo.'))
       .finally(() => setCargando(false));
-  }, []);
+  }, [principal]);
   useEffect(cargar, [cargar]);
 
   const ir = (s: SeccionPanel) => {
@@ -53,6 +55,8 @@ export function PanelOrganizadores({ correo }: { correo: string }) {
         activa={seccion}
         ir={ir}
         porRevisar={datos?.lista.filter(porRevisar).length ?? 0}
+        principal={principal}
+        porAprobar={datos?.cuentas.filter((c) => c.acceso === 'pendiente').length ?? 0}
         correo={correo}
         cargando={cargando}
         actualizar={() => {
@@ -75,6 +79,7 @@ export function PanelOrganizadores({ correo }: { correo: string }) {
               <Vendedores equipo={datos.equipo} lista={datos.lista} recargar={cargar} verInscripciones={(vendedor) => verInscripciones({ vendedor })} />
             ) : null}
             {seccion === 'finanzas' ? <Finanzas lista={datos.lista} patrocinios={datos.patrocinios} gastos={datos.gastos} recargar={cargar} /> : null}
+            {seccion === 'accesos' ? <Accesos cuentas={datos.cuentas} recargar={cargar} /> : null}
           </>
         ) : null}
       </div>

@@ -13,34 +13,29 @@ Las secciones 1 a 3 se hacen **una sola vez**. Después, publicar es solo la sec
 3. **Authentication → Sign In / Providers**:
    - Activa **Allow anonymous sign-ins**. Los visitantes reciben una sesión anónima para apartar números; sin esto, el tablero muestra un aviso.
    - Deja activado **Email** para las cuentas del panel.
-   - Deja **activado** **Allow new users to sign up**: si se apaga, Supabase también bloquea las sesiones anónimas (`signup_disabled`) y nadie puede apartar números. Una cuenta con correo creada por alguien de fuera no ve nada: el panel solo abre para quien está en la tabla `organizadores`. Deja **Confirm email** activado en el proveedor Email.
+   - Deja **activado** **Allow new users to sign up**: si se apaga, Supabase también bloquea las sesiones anónimas (`signup_disabled`) y nadie puede apartar números. Una cuenta con correo creada por alguien de fuera no ve nada hasta que la cuenta principal la aprueba.
+   - En el proveedor **Email**, **apaga Confirm email**: el servicio de correo incluido en Supabase solo escribe a los miembros del proyecto, y con la confirmación encendida nadie más podría registrarse. Déjala encendida solo si configuras un SMTP propio. Como el correo no se comprueba, aprueba solo a quien te avisó que creó su cuenta.
 4. **Project Settings → API Keys**: copia la **Project URL** y la clave **publishable** (empieza con `sb_publishable_`). La clave **secret** no se usa en este sitio: no la copies a ningún archivo.
 
-### Crear una cuenta de organizador
+### Crear la cuenta principal
+
+La cuenta principal ve todo el panel y es la única que aprueba a los demás. Se crea a mano, una sola vez:
 
 1. **Authentication → Users → Add user → Create new user**: correo y contraseña, con **Auto Confirm User** marcado.
 2. En **SQL Editor**, ejecuta, cambiando el correo:
 
    ```sql
-   insert into public.organizadores (user_id, nombre)
-   select id, 'Panel Granito' from auth.users where email = 'correo-del-organizador@ejemplo.com';
+   insert into public.organizadores (user_id, nombre, principal)
+   select id, 'Panel Granito', true from auth.users where email = 'correo-del-organizador@ejemplo.com';
    ```
 
-3. Esa cuenta ya puede entrar en `/panel`. Para quitarle el acceso: `delete from public.organizadores where user_id = '…';`
+### Dar acceso a los demás
 
-### Crear una cuenta de apoyo (solo consulta)
+Requiere la migración `0009_accesos.sql`. Todo se hace desde el panel, en **Accesos**:
 
-Para quienes ayudan a contactar a las personas que faltan de pagar. En `/panel` ven solo esa lista: nombre, número, teléfono, total y fecha límite. Requiere la migración `0008_apoyo.sql`.
-
-1. Crea la cuenta igual que la de un organizador (paso 1 de arriba). Una por persona, para poder quitarle el acceso a una sola.
-2. En **SQL Editor**, cambiando el nombre y el correo:
-
-   ```sql
-   insert into public.apoyos (user_id, nombre)
-   select id, 'Nombre de la persona' from auth.users where email = 'correo-de-apoyo@ejemplo.com';
-   ```
-
-3. Para quitarle el acceso: `delete from public.apoyos where user_id = (select id from auth.users where email = 'correo-de-apoyo@ejemplo.com');`
+1. Pulsa **Copiar link de registro** y mándalo. La persona entra, pulsa **Crear cuenta** y escribe nombre, correo y contraseña.
+2. Su solicitud aparece en **Por aprobar**. Al aprobarla entra con **Solo consulta**: quiénes faltan de pagar, con número, teléfono, total y fecha límite.
+3. En **Pueden entrar** se cambia su permiso a **Todo el panel** o se le quita el acceso.
 
 ## 2. (Recomendado) Captcha con Cloudflare Turnstile
 
