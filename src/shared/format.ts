@@ -24,6 +24,17 @@ export const fechaCorta = (d: Date) => d.toLocaleDateString(LOCALE, { day: 'nume
 /** "7:00". */
 export const hora = (d: Date) => d.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: ZONA }).replace(/^0/, '');
 
+/** Código de invitación a partir de un nombre o de lo que alguien escribió: «Café El Moral» → «cafe-el-moral». */
+export const comoCodigo = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 30)
+    .replace(/-+$/, '');
+
 /** Ruta a una imagen de public/img. */
 export const img = (archivo: string) => `${import.meta.env.BASE_URL}img/${archivo}`;
 

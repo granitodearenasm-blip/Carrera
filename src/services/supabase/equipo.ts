@@ -1,23 +1,26 @@
 import { ErrorBase, errorDe, requireSupabase } from './client';
 import type { EstadoPago } from './panel';
 
-// Equipo Hanguk: quienes invitan a correr con su link. Los organizadores dan de alta a los miembros;
-// cada miembro ve sus números con su link privado (función `mi_equipo`, sin datos de contacto).
+// Quienes traen inscripciones con su código: el Equipo Hanguk (personas) y los negocios que venden.
+// Los organizadores los dan de alta; cada persona del equipo ve sus números con su link privado (función `mi_equipo`, sin datos de contacto).
 
-export type Miembro = { id: string; nombre: string; codigo: string; clave: string; activo: boolean; creado: Date };
+export type TipoVendedor = 'persona' | 'negocio';
+export type Miembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; clave: string; activo: boolean; creado: Date };
 
-type FilaMiembro = { id: string; nombre: string; codigo: string; clave: string; activo: boolean; creado: string };
+type FilaMiembro = { id: string; tipo: TipoVendedor; nombre: string; codigo: string; clave: string; activo: boolean; creado: string };
 const comoMiembro = (f: FilaMiembro): Miembro => ({ ...f, creado: new Date(f.creado) });
 
+const COLUMNAS = 'id, tipo, nombre, codigo, clave, activo, creado';
+
 export async function listarEquipo(): Promise<Miembro[]> {
-  const { data, error } = await requireSupabase().from('equipo').select('id, nombre, codigo, clave, activo, creado').order('creado');
+  const { data, error } = await requireSupabase().from('equipo').select(COLUMNAS).order('creado');
   if (error) throw errorDe(error);
   return (data as FilaMiembro[]).map(comoMiembro);
 }
 
-/** Da de alta a un miembro. Lanza 'codigo-repetido' si ese código ya lo usa alguien. */
-export async function agregarMiembro(nombre: string, codigo: string): Promise<Miembro> {
-  const { data, error } = await requireSupabase().from('equipo').insert({ nombre: nombre.trim(), codigo }).select('id, nombre, codigo, clave, activo, creado').single();
+/** Da de alta a una persona del equipo o a un negocio. Lanza 'codigo-repetido' si ese código ya lo usa alguien. */
+export async function agregarMiembro(tipo: TipoVendedor, nombre: string, codigo: string): Promise<Miembro> {
+  const { data, error } = await requireSupabase().from('equipo').insert({ tipo, nombre: nombre.trim(), codigo }).select(COLUMNAS).single();
   if (error) throw new Error(error.code === '23505' ? 'codigo-repetido' : 'fallo');
   return comoMiembro(data as FilaMiembro);
 }
@@ -27,9 +30,27 @@ export async function cambiarActivo(id: string, activo: boolean) {
   if (error) throw errorDe(error);
 }
 
-/** Liga la inscripción recién hecha al miembro cuyo link trajo a la persona. Si falla, no pasa nada. */
+/** De quién es un código, o null si no existe o está en pausa. Requiere sesión (la anónima basta). */
+export async function validarCodigo(codigo: string): Promise<string | null> {
+  const { data, error } = await requireSupabase().rpc('validar_codigo', { codigo });
+  if (error) throw errorDe(error);
+  return data as string | null;
+}
+
+/** Liga la inscripción recién hecha a quien tiene ese código. Reintenta: si se pierde, la venta no se cuenta. */
 export async function atribuirInscripcion(inscripcion: string, codigo: string) {
-  await requireSupabase().rpc('atribuir_inscripcion', { inscripcion, codigo });
+  for (let intento = 1; ; intento++) {
+    const { error } = await requireSupabase().rpc('atribuir_inscripcion', { inscripcion, codigo });
+    if (!error) return;
+    if (intento === 3) throw errorDe(error);
+    await new Promise((listo) => setTimeout(listo, intento * 1500));
+  }
+}
+
+/** Los organizadores corrigen a mano quién vendió una inscripción (null = nadie). */
+export async function asignarVendedor(inscripcion: string, equipoId: string | null) {
+  const { error } = await requireSupabase().from('inscripciones').update({ equipo_id: equipoId }).eq('id', inscripcion);
+  if (error) throw errorDe(error);
 }
 
 export type MiInscrito = { nombres: string; corredores: number; estado: EstadoPago; creado: Date };

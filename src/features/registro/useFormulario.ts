@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { soloDigitos } from '../../shared/format';
+import { referidoVigente } from './referido';
 import { CONTACTO_VACIO, CORREDOR_VACIO, errorDeCampo, REGLAS_CONTACTO, REGLAS_CORREDOR, type Contacto, type DatosCorredor, type Regla } from './datos';
 
 /** Ids de los campos: el contacto es "c-correo"; el corredor 2 es "r1-nombre". */
@@ -13,6 +14,8 @@ export const idCorredor = (i: number, k: keyof DatosCorredor) => `r${i}-${k}`;
 export function useFormulario(cantidad: number) {
   const [contacto, setContacto] = useState<Contacto>(CONTACTO_VACIO);
   const [corredores, setCorredores] = useState<DatosCorredor[]>([]);
+  /** Código de invitación tal como se escribió; null = no lo ha tocado (se usa el del link, si llegó por uno) */
+  const [codigoEscrito, setCodigo] = useState<string | null>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const grupo = cantidad > 1;
 
@@ -81,10 +84,25 @@ export function useFormulario(cantidad: number) {
   const limpiar = () => {
     setContacto(CONTACTO_VACIO);
     setCorredores([]);
+    setCodigo(null);
     setErrores({});
   };
 
-  return { contacto, corredores, errores, grupo, validar, cambiarContacto, salirContacto, corredor, cambiarCorredor, salirCorredor, limpiar };
+  return {
+    codigo: codigoEscrito ?? referidoVigente()?.toUpperCase() ?? '',
+    setCodigo,
+    contacto,
+    corredores,
+    errores,
+    grupo,
+    validar,
+    cambiarContacto,
+    salirContacto,
+    corredor,
+    cambiarCorredor,
+    salirCorredor,
+    limpiar,
+  };
 }
 
 export type Formulario = ReturnType<typeof useFormulario>;

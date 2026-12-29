@@ -42,9 +42,9 @@ function useBorrar(recargar: () => void) {
 
 function Seccion({ titulo, total, children }: { titulo: string; total: string; children: ReactNode }) {
   return (
-    <section aria-label={titulo} className="rounded-md bg-surface p-4 contorno-fino">
+    <section aria-label={titulo} className="bg-surface p-5 contorno-fino">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-label">{titulo}</h3>
+        <h3 className="text-[1.125rem] font-extrabold">{titulo}</h3>
         <span className="font-bold tabular-nums">{total}</span>
       </div>
       {children}

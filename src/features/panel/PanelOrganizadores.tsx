@@ -1,31 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ClipboardList, LogOut, PiggyBank, RotateCw, Users } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { Alerta } from '../../shared/ui/Alerta';
-import { Button } from '../../shared/ui/Button';
-import { Pestanas, type Pestana } from '../../shared/ui/Pestanas';
 import { Spinner } from '../../shared/ui/Spinner';
-import { salir } from '../../services/supabase/auth';
 import { listarEquipo, type Miembro } from '../../services/supabase/equipo';
 import { listarGastos, listarPatrocinios, type Gasto, type Patrocinio } from '../../services/supabase/finanzas';
 import { listarInscripciones, type InscripcionPanel } from '../../services/supabase/panel';
+import { porRevisar, SIN_FILTROS, type Filtros } from './estadisticas';
 import { Finanzas } from './Finanzas';
-import { PanelEquipo } from './PanelEquipo';
+import { InicioPanel } from './InicioPanel';
+import { esSeccion, Menu, type SeccionPanel } from './Menu';
 import { PanelInscripciones } from './PanelInscripciones';
-
-type Id = 'inscripciones' | 'equipo' | 'finanzas';
-const PESTANAS: Pestana<Id>[] = [
-  { id: 'inscripciones', label: 'Inscripciones', icon: ClipboardList },
-  { id: 'equipo', label: 'Equipo Hanguk', icon: Users },
-  { id: 'finanzas', label: 'Finanzas', icon: PiggyBank },
-];
+import { Vendedores } from './Vendedores';
 
 type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[] };
 
-/** El panel ya con sesión de organizador: carga todo una vez y lo reparte en pestañas. */
+/** El panel ya con sesión de organizador: carga todo una vez y lo reparte en secciones (?ver=…). */
 export function PanelOrganizadores({ correo }: { correo: string }) {
   const [datos, setDatos] = useState<Datos | null>(null);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-  const [pestana, setPestana] = useState<Id>('inscripciones');
+  const [filtros, setFiltros] = useState<Filtros>(SIN_FILTROS);
+  const [params, setParams] = useSearchParams();
+  const ver = params.get('ver');
+  const seccion = esSeccion(ver) ? ver : 'inicio';
 
   const cargar = useCallback(() => {
     Promise.all([listarInscripciones(), listarEquipo(), listarPatrocinios(), listarGastos()])
@@ -33,40 +30,57 @@ export function PanelOrganizadores({ correo }: { correo: string }) {
         setDatos({ lista, equipo, patrocinios, gastos });
         setError('');
       })
-      .catch(() => setError('No pudimos cargar el panel. Revisa tu conexión y vuelve a intentarlo.'));
+      .catch(() => setError('No pudimos cargar el panel. Revisa tu conexión y vuelve a intentarlo.'))
+      .finally(() => setCargando(false));
   }, []);
   useEffect(cargar, [cargar]);
 
+  const ir = (s: SeccionPanel) => {
+    setParams(s === 'inicio' ? {} : { ver: s });
+    window.scrollTo({ top: 0 });
+  };
+  const verInscripciones = (f: Partial<Filtros>) => {
+    setFiltros({ ...SIN_FILTROS, ...f });
+    ir('inscripciones');
+  };
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="titulo">Panel de organizadores</h2>
-          <p className="text-small text-fg-muted">Sesión de {correo}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button label="Actualizar" icon={RotateCw} variant="quiet" size="sm" onPress={cargar} />
-          <Button label="Salir" icon={LogOut} variant="quiet" size="sm" onPress={() => void salir()} />
-        </div>
+    <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
+      <Menu
+        activa={seccion}
+        ir={ir}
+        porRevisar={datos?.lista.filter(porRevisar).length ?? 0}
+        correo={correo}
+        cargando={cargando}
+        actualizar={() => {
+          setCargando(true);
+          cargar();
+        }}
+      />
+      <div className="min-w-0">
+        <Alerta className="mb-6">{error}</Alerta>
+        {datos === null && !error ? (
+          <p className="flex items-center gap-2 py-10 text-fg-muted">
+            <Spinner /> Cargando…
+          </p>
+        ) : null}
+        {datos ? (
+          <>
+            {seccion === 'inicio' ? <InicioPanel lista={datos.lista} equipo={datos.equipo} verInscripciones={verInscripciones} /> : null}
+            {seccion === 'inscripciones' ? <PanelInscripciones lista={datos.lista} equipo={datos.equipo} filtros={filtros} setFiltros={setFiltros} recargar={cargar} /> : null}
+            {seccion === 'negocios' || seccion === 'equipo' ? (
+              <Vendedores
+                tipo={seccion === 'negocios' ? 'negocio' : 'persona'}
+                equipo={datos.equipo}
+                lista={datos.lista}
+                recargar={cargar}
+                verInscripciones={(vendedor) => verInscripciones({ vendedor })}
+              />
+            ) : null}
+            {seccion === 'finanzas' ? <Finanzas lista={datos.lista} patrocinios={datos.patrocinios} gastos={datos.gastos} recargar={cargar} /> : null}
+          </>
+        ) : null}
       </div>
-
-      <Alerta className="mt-5">{error}</Alerta>
-
-      {datos === null && !error ? (
-        <p className="mt-10 flex items-center gap-2 text-fg-muted">
-          <Spinner /> Cargando…
-        </p>
-      ) : null}
-
-      {datos ? (
-        <div className="mt-6">
-          <Pestanas etiqueta="Secciones del panel" pestanas={PESTANAS} activa={pestana} cambiar={setPestana}>
-            {pestana === 'inscripciones' ? <PanelInscripciones lista={datos.lista} recargar={cargar} /> : null}
-            {pestana === 'equipo' ? <PanelEquipo equipo={datos.equipo} lista={datos.lista} recargar={cargar} /> : null}
-            {pestana === 'finanzas' ? <Finanzas lista={datos.lista} patrocinios={datos.patrocinios} gastos={datos.gastos} recargar={cargar} /> : null}
-          </Pestanas>
-        </div>
-      ) : null}
     </div>
   );
 }

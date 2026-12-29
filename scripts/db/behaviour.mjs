@@ -230,6 +230,30 @@ await espera(
   true,
 );
 
+console.log('— Códigos de negocios (0006)');
+await espera('la organizadora da de alta un negocio', ORG, `insert into public.equipo (nombre, codigo, tipo) values ('Café El Moral', 'cafe-el-moral', 'negocio')`, true);
+await espera('un código no se repite entre equipo y negocios', ORG, `insert into public.equipo (nombre, codigo, tipo) values ('Otro', 'sofia', 'negocio')`, false);
+await espera('un tipo inventado no se guarda', ORG, `insert into public.equipo (nombre, codigo, tipo) values ('Otro', 'otro', 'banco')`, false);
+const valida = (codigo) => `select public.validar_codigo('${codigo}') n`;
+await espera('sin sesión no se comprueba un código', null, valida('sofia'), false);
+await espera('un visitante comprueba el código del negocio (sin importar mayúsculas)', BETO, valida(' CAFE-EL-MORAL '), true, (r) => r.rows[0].n === 'Café El Moral');
+await espera('…de una persona solo ve el nombre de pila', BETO, valida('sofia'), true, (r) => r.rows[0].n === 'Sofía');
+await espera('…y un código inventado no devuelve nada', BETO, valida('nadie'), true, (r) => r.rows[0].n === null);
+await espera('el negocio no sale en el ranking del equipo', BETO, `select public.mi_equipo('${clave}') d`, true, (r) => r.rows[0].d.ranking.length === 1);
+const claveNegocio = (await como(ORG, `select clave from public.equipo where codigo = 'cafe-el-moral'`)).rows[0].clave;
+await espera('un negocio no tiene página privada', BETO, `select public.mi_equipo('${claveNegocio}')`, false, (r) => r.error.includes('no-encontrado'));
+const vendio = (quien) => `update public.inscripciones set equipo_id = ${quien} where id = '${idAna}' returning equipo_id`;
+await espera('un visitante no cambia quién vendió', ANA, vendio('null'), true, (r) => r.rows.length === 0);
+await espera(
+  'la organizadora corrige quién vendió',
+  ORG,
+  vendio(`(select id from public.equipo where codigo = 'cafe-el-moral')`),
+  true,
+  (r) => r.rows.length === 1 && r.rows[0].equipo_id !== null,
+);
+await espera('la organizadora pone en pausa el código', ORG, `update public.equipo set activo = false where codigo = 'cafe-el-moral'`, true);
+await espera('…y deja de ser válido', BETO, valida('cafe-el-moral'), true, (r) => r.rows[0].n === null);
+
 console.log('— Liberar en automático a quien no pagó (0004)');
 const liberar = async (texto, esperadas) => {
   const n = (await db.query('select public.liberar_vencidas() n')).rows[0].n; // como el programador de tareas

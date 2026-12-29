@@ -88,6 +88,7 @@ export function comoTexto(d: Inscripcion) {
     t += `\n   Emergencia: ${r.emergenciaNombre} (${r.emergenciaTelefono})`;
   });
   t += `\n\nTotal: ${pesos(d.total)}`;
+  if (d.codigo) t += `\nCódigo de invitación: ${d.codigo}`;
   if (d.pagarAntesDe) t += `\nPagar a más tardar el ${d.pagarAntesDe}`;
   return t;
 }

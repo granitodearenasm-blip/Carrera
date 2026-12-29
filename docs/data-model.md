@@ -9,10 +9,10 @@ Esquema completo: [`supabase/migrations/`](../supabase/migrations/). Pruebas de 
 | `ajustes` | Una fila: precio, rango de números, reservados, minutos de apartado, días para pagar, edades, categorías, tallas, si las inscripciones están abiertas y la versión vigente de la carta responsiva (`version_responsiva`, desde 0005) | Todos | Solo desde el SQL Editor |
 | `tablero` | Espejo público de los números: `numero`, `estado` (`apartado`/`confirmado`), `creado`. Sin datos de nadie. En Realtime | Todos | Solo las funciones |
 | `numeros` | La fuente de verdad privada: además, `uid` (sesión que lo apartó) e `inscripcion_id` | Nadie desde la página | Solo las funciones |
-| `inscripciones` | Folio, tipo, grupo, responsable, correo, teléfono, total, estado de pago, fecha límite, notas y el pago que reportó el corredor (`pago_metodo`, `pago_referencia`, `pago_reportado`, desde 0002) | Organizadores | Funciones; los organizadores editan solo `notas` |
+| `inscripciones` | Folio, tipo, grupo, responsable, correo, teléfono, total, estado de pago, fecha límite, notas y el pago que reportó el corredor (`pago_metodo`, `pago_referencia`, `pago_reportado`, desde 0002) | Organizadores | Funciones; los organizadores editan solo `notas` y `equipo_id` |
 | `corredores` | Un registro por corredor: número, nombre, edad, rama, distancia, talla, contacto de emergencia y cuándo aceptó la carta responsiva y qué versión (`acepto_responsiva`, `version_responsiva`, desde 0005; null en las anteriores) | Organizadores | Solo las funciones |
 | `organizadores` | Cuentas que pueden entrar al panel | Cada organizador ve su fila | Solo desde el SQL Editor |
-| `equipo` | Equipo Hanguk (0003): `nombre`, `codigo` (link para invitar, `/?ref=codigo`), `clave` privada (link de sus números, `/equipo/<clave>`, la genera la base), `activo`. `inscripciones.equipo_id` dice quién trajo cada inscripción | Organizadores | Organizadores (menos `clave`) |
+| `equipo` | Quienes venden inscripciones con su código: Equipo Hanguk (0003, `tipo` = `persona`) y negocios (0006, `tipo` = `negocio`): `nombre`, `codigo` (se escribe en el paso 4 o llega con el link `/?ref=codigo`), `clave` privada (link de sus números, `/equipo/<clave>`, la genera la base), `activo`. `inscripciones.equipo_id` dice quién vendió cada inscripción; el organizador puede corregirlo | Organizadores | Organizadores (menos `clave`) |
 | `patrocinios` | Dinero de patrocinadores (0003): `patrocinador`, `monto`, `estado` (`comprometido`/`cobrado`), `notas` | Organizadores | Organizadores |
 | `gastos` | Gastos de la carrera (0003): `concepto`, `categoria`, `monto`, `fecha` | Organizadores | Organizadores |
 
@@ -30,8 +30,9 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `cambiar_estado_pago(id, estado)` | Organizadores: `pendiente`/`pagado`/`cancelado`. Cancelar libera los números; una cancelada no se reactiva | `sin-permiso`, `ya-cancelada`, `no-existe` |
 | `consultar_inscripcion(folio, correo)` | Página "Mi inscripción" (0002): con folio y correo devuelve folio, total, estado de pago, fecha límite, números y el pago reportado. Sin nombres ni teléfonos | `sin-sesion`, `no-encontrada` |
 | `reportar_pago(folio, correo, metodo, referencia)` | El corredor avisa que pagó (0002): `transferencia` (referencia obligatoria, 4 a 80 caracteres) o `efectivo` (referencia opcional). Se puede corregir mientras siga pendiente. **No** marca pagado: eso lo hace un organizador | `sin-sesion`, `no-encontrada`, `ya-pagada`, `ya-cancelada`, `datos-invalidos` (detalle: `metodo` o `referencia`) |
-| `atribuir_inscripcion(inscripcion, codigo)` | Justo después de confirmar (0003): liga la inscripción al miembro del equipo cuyo link trajo a la persona. Solo quien la hizo, el primer día y una vez; un código que no existe no hace nada | `sin-sesion` |
-| `mi_equipo(clave)` | Página del miembro del equipo (0003): su nombre, código, sus inscripciones (nombres de pila, corredores, estado, fecha), el ranking del equipo y los corredores de toda la carrera. Sin correos ni teléfonos | `sin-sesion`, `no-encontrado` |
+| `atribuir_inscripcion(inscripcion, codigo)` | Justo después de confirmar (0003): liga la inscripción a la persona del equipo o negocio dueño del código. Solo quien la hizo, el primer día y una vez; un código que no existe no hace nada | `sin-sesion` |
+| `validar_codigo(codigo)` | Comprueba el código que escribe la persona (0006): devuelve el nombre del negocio o el nombre de pila de quien invita, o null si no existe o está en pausa | `sin-sesion` |
+| `mi_equipo(clave)` | Página del miembro del equipo (0003; desde 0006, solo personas): su nombre, código, sus inscripciones (nombres de pila, corredores, estado, fecha), el ranking del equipo y los corredores de toda la carrera. Sin correos ni teléfonos | `sin-sesion`, `no-encontrado` |
 | `liberar_vencidas()` | Tarea automática (0004), cada 15 min con pg_cron; la página no la puede llamar. Cancela las inscripciones `pendiente` cuyo `pagar_antes_de` ya pasó (hora de CDMX) **y que no avisaron de su pago**, les deja una nota y libera sus números. También borra los apartados vencidos del tablero. Devuelve cuántas canceló | — |
 | `es_organizador()` | ¿La sesión está en `organizadores`? | — |
 
@@ -63,6 +64,7 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `0003_equipo_finanzas.sql` | Tablas `equipo`, `patrocinios` y `gastos`; `inscripciones.equipo_id`; funciones `atribuir_inscripcion` y `mi_equipo` |
 | `0004_liberar_vencidas.sql` | Función `liberar_vencidas` y su tarea `liberar-vencidas` en pg_cron (cada 15 min): libera los números de quien no pagó ni avisó a tiempo |
 | `0005_carta_responsiva.sql` | `ajustes.version_responsiva`; `corredores.acepto_responsiva` y `version_responsiva`; `confirmar_inscripcion` exige la aceptación de cada corredor |
+| `0006_codigos_negocios.sql` | `equipo.tipo` (persona o negocio); función `validar_codigo`; los organizadores corrigen `inscripciones.equipo_id`; `mi_equipo` solo para personas. Va **antes** de publicar el sitio |
 
 ## Migraciones nuevas
 

@@ -4,9 +4,10 @@ import { fechaHora, fechaLarga, pesos } from '../../shared/format';
 import { Alerta } from '../../shared/ui/Alerta';
 import { Button } from '../../shared/ui/Button';
 import { Dialog } from '../../shared/ui/Dialog';
-import { TextField } from '../../shared/ui/fields';
+import { Select, TextField } from '../../shared/ui/fields';
 import { useToast } from '../../shared/ui/Toast';
 import type { ErrorBase } from '../../services/supabase/client';
+import { asignarVendedor, type Miembro } from '../../services/supabase/equipo';
 import { cambiarEstadoPago, guardarNotas, type EstadoPago, type InscripcionPanel } from '../../services/supabase/panel';
 import { EstadoBadge } from './EstadoBadge';
 
@@ -16,10 +17,10 @@ const MENSAJES: Record<string, string> = {
 };
 
 /** Detalle de una inscripción, con el cambio de estado de pago y las notas internas. */
-export function Detalle({ ins, onClose, alCambiar }: { ins: InscripcionPanel | null; onClose: () => void; alCambiar: () => void }) {
+export function Detalle({ ins, equipo, onClose, alCambiar }: { ins: InscripcionPanel | null; equipo: Miembro[]; onClose: () => void; alCambiar: () => void }) {
   const toast = useToast();
   const [notas, setNotas] = useState(ins?.notas ?? '');
-  const [ocupado, setOcupado] = useState<EstadoPago | 'notas' | null>(null);
+  const [ocupado, setOcupado] = useState<EstadoPago | 'notas' | 'vendedor' | null>(null);
   const [confirmarCancelar, setConfirmarCancelar] = useState(false);
   const [error, setError] = useState('');
 
@@ -56,6 +57,20 @@ export function Detalle({ ins, onClose, alCambiar }: { ins: InscripcionPanel | n
       alCambiar();
     } catch {
       setError('No se guardaron las notas. Intenta de nuevo.');
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const vender = async (id: string) => {
+    setOcupado('vendedor');
+    setError('');
+    try {
+      await asignarVendedor(ins.id, id || null);
+      toast.show({ message: id ? 'Venta asignada' : 'La inscripción quedó sin código', tone: 'success' });
+      alCambiar();
+    } catch {
+      setError('No se guardó quién vendió. Intenta de nuevo.');
     } finally {
       setOcupado(null);
     }
@@ -143,6 +158,17 @@ export function Detalle({ ins, onClose, alCambiar }: { ins: InscripcionPanel | n
           </tbody>
         </table>
       </div>
+
+      <Select
+        label="Quién vendió"
+        hint="Se llena con el código de invitación. Cámbialo si olvidaron ponerlo."
+        placeholder="Sin código"
+        value={ins.equipoId ?? ''}
+        onChange={(id) => void vender(id)}
+        disabled={ocupado !== null}
+        options={equipo.map((m) => ({ value: m.id, label: `${m.nombre} (${m.codigo.toUpperCase()})` }))}
+        className="mt-6"
+      />
 
       <div className="mt-6 flex items-end gap-2">
         <TextField label="Notas internas" hint="Solo las ven los organizadores" value={notas} onChangeText={setNotas} className="flex-1" maxLength={500} />

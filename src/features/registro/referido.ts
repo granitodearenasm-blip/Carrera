@@ -1,6 +1,6 @@
 import { borrar, guardar, leer } from '../../shared/storage';
 
-// Link de invitación del Equipo Hanguk (/?ref=codigo): se recuerda en este navegador 30 días, para
+// Link de invitación del Equipo Hanguk o de un negocio (/?ref=codigo); llena solo el código del paso 4: se recuerda en este navegador 30 días, para
 // que cuente aunque la persona se inscriba otro día. Gana el último link que abrió.
 
 const CLAVE = 'referido';

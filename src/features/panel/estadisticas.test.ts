@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InscripcionPanel } from '../../services/supabase/panel';
-import { comoCsv, filtrar, resumir } from './estadisticas';
+import { comoCsv, filtrar, resumir, SIN_CODIGO, SIN_FILTROS } from './estadisticas';
 
 const corredor = (numero: number, extra: Partial<InscripcionPanel['corredores'][number]> = {}) => ({
   numero,
@@ -59,10 +59,20 @@ describe('resumen del panel', () => {
 
 describe('filtros', () => {
   const lista = [ins(1, { corredores: [corredor(128, { nombre: 'María Ñúñez' })] }), ins(2, { estadoPago: 'pagado', corredores: [corredor(7, { categoria: '3K' })] })];
-  const base = { texto: '', estado: 'todas' as const, distancia: '' };
+  const base = SIN_FILTROS;
   it('busca sin acentos', () => expect(filtrar(lista, { ...base, texto: 'nunez' }).map((i) => i.folio)).toEqual([1]));
   it('busca por número', () => expect(filtrar(lista, { ...base, texto: '128' }).map((i) => i.folio)).toEqual([1]));
   it('filtra por estado', () => expect(filtrar(lista, { ...base, estado: 'pagado' }).map((i) => i.folio)).toEqual([2]));
+  it('filtra por quién vendió, o sin código', () => {
+    const ventas = [ins(8, { equipoId: 'cafe' }), ins(9)];
+    expect(filtrar(ventas, { ...base, vendedor: 'cafe' }).map((i) => i.folio)).toEqual([8]);
+    expect(filtrar(ventas, { ...base, vendedor: SIN_CODIGO }).map((i) => i.folio)).toEqual([9]);
+  });
+  it('una vencida que ya avisó su pago no sale en vencidas', () => {
+    const pagarAntesDe = new Date('2020-01-01T12:00:00');
+    const vencidas = [ins(10, { pagarAntesDe }), ins(11, { pagarAntesDe, reporte: { metodo: 'efectivo', referencia: null, cuando: new Date() } })];
+    expect(filtrar(vencidas, { ...base, estado: 'vencida' }).map((i) => i.folio)).toEqual([10]);
+  });
   it('filtra por distancia', () => expect(filtrar(lista, { ...base, distancia: '3K' }).map((i) => i.folio)).toEqual([2]));
 
   const avisos = [
@@ -81,6 +91,10 @@ describe('CSV', () => {
     const filas = csv.replace('﻿', '').split('\r\n');
     expect(filas).toHaveLength(2);
     expect(filas[1]).toContain('"Pagó ""en efectivo"", ok"');
+  });
+  it('dice quién vendió y con qué código', () => {
+    const cafe = { id: 'x', tipo: 'negocio' as const, nombre: 'Café Moral', codigo: 'cafe-moral', clave: '', activo: true, creado: new Date() };
+    expect(comoCsv([ins(1, { equipoId: 'x' })], [cafe])).toMatch(/Café Moral,CAFE-MORAL$/);
   });
   it('incluye el pago que avisó el corredor', () => {
     const csv = comoCsv([ins(1, { reporte: { metodo: 'transferencia', referencia: 'REF-1234', cuando: new Date('2026-11-24T10:30:00Z') } })]);

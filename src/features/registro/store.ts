@@ -16,7 +16,7 @@ import { asegurarSesionAnonima } from '../../services/supabase/auth';
 import { apartarNumero, cargarTablero, escucharTablero, soltarAlSalir, soltarNumero, type Celda } from '../../services/supabase/numeros';
 import { confirmarInscripcion } from '../../services/supabase/inscripciones';
 import { atribuirInscripcion } from '../../services/supabase/equipo';
-import { olvidarReferido, referidoVigente } from './referido';
+import { olvidarReferido } from './referido';
 
 export type Paso = 1 | 2 | 3 | 4;
 export type Conexion = { tipo: 'cargando' | 'demo' | 'ok' | 'error'; texto: string };
@@ -45,6 +45,8 @@ export type Inscripcion = {
   fecha: string;
   corredores: Corredor[];
   total: number;
+  /** Código de invitación de quien se la vendió (negocio o persona del equipo) */
+  codigo?: string;
   folio?: number;
   pagarAntesDe?: string;
 };
@@ -594,9 +596,9 @@ export async function enviar(data: Inscripcion): Promise<ResultadoEnvio> {
     numeros.forEach((n) => DB.tablero.set(n, { estado: 'confirmado', ms: 0 }));
     reiniciar();
     recordar({ folio: recibo.folio, correo: data.correo });
-    // Si llegó con el link de alguien del Equipo Hanguk, se le cuenta (si falla, la inscripción ya quedó)
-    const ref = referidoVigente();
-    if (ref) void atribuirInscripcion(recibo.id, ref).then(olvidarReferido, () => {});
+    // Se le cuenta a quien dio el código (si falla, la inscripción ya quedó y se corrige en el panel)
+    if (data.codigo) void atribuirInscripcion(recibo.id, data.codigo).catch((e) => console.error('[codigo]', e));
+    olvidarReferido();
     return { tipo: 'ok', data: { ...data, folio: recibo.folio, total: recibo.total, pagarAntesDe: fechaLarga(recibo.pagarAntesDe) } };
   } catch (err) {
     const e = err as ErrorBase;

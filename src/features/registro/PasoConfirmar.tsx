@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { CONFIG } from '../../config';
-import { pesos } from '../../shared/format';
+import { comoCodigo, pesos } from '../../shared/format';
 import { Alerta } from '../../shared/ui/Alerta';
 import { Button } from '../../shared/ui/Button';
 import { Checkbox } from '../../shared/ui/fields';
 import { abrirReglamento } from '../layout/eventos';
+import { CampoCodigo, revisarCodigo, type RevisionCodigo } from './CampoCodigo';
 import { armarInscripcion } from './datos';
 import { enviar, intentarIr, useRegistro, type ResultadoEnvio } from './store';
 import type { Formulario } from './useFormulario';
@@ -18,6 +19,7 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
   const [error, setError] = useState('');
   const [alerta, setAlerta] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [codigo, setCodigo] = useState<RevisionCodigo | null>(null);
   const resumen = armarInscripcion(s.seleccion, f.corredores, f.contacto);
 
   async function onSubmit(e: FormEvent) {
@@ -28,7 +30,18 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
       return;
     }
     setEnviando(true);
-    const r = await enviar({ ...resumen, corredores: resumen.corredores.map((c, i) => ({ ...c, aceptaResponsiva: aceptan[i] === true })) });
+    const rev = await revisarCodigo(f.codigo);
+    setCodigo(rev);
+    if (rev && !rev.valido) {
+      setEnviando(false);
+      document.getElementById('codigo-invitacion')?.focus();
+      return;
+    }
+    const r = await enviar({
+      ...resumen,
+      codigo: comoCodigo(f.codigo) || undefined,
+      corredores: resumen.corredores.map((c, i) => ({ ...c, aceptaResponsiva: aceptan[i] === true })),
+    });
     setEnviando(false);
     if (r.tipo === 'conectando') return setAlerta('Todavía estamos conectando con la base de datos. Intenta de nuevo en unos segundos.');
     if (r.tipo === 'cerrado') return setAlerta('Las inscripciones están cerradas. Escríbenos si necesitas ayuda.');
@@ -75,6 +88,8 @@ export function PasoConfirmar({ f, alTerminar }: { f: Formulario; alTerminar: (r
           Te contactamos en {resumen.correo} o al {resumen.telefono}.
         </p>
       </div>
+
+      <CampoCodigo f={f} revision={codigo} alRevisar={setCodigo} />
 
       <h4 className="mt-8 subtitulo">Después de confirmar</h4>
       <ol className="mt-4 grid gap-4 sm:grid-cols-3">

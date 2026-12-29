@@ -1,12 +1,13 @@
-import type { Miembro } from '../../services/supabase/equipo';
+import { comoCodigo } from '../../shared/format';
+import type { Miembro, TipoVendedor } from '../../services/supabase/equipo';
 import type { Gasto, Patrocinio } from '../../services/supabase/finanzas';
 import type { InscripcionPanel } from '../../services/supabase/panel';
 
-// Cálculos puros del Equipo Hanguk y de las finanzas (con pruebas en cuentas.test.ts).
+// Cálculos puros de quienes venden inscripciones y de las finanzas (con pruebas en cuentas.test.ts).
 
 export type DesempenoMiembro = { miembro: Miembro; inscripciones: number; corredores: number; corredoresPagados: number; recaudado: number; porCobrar: number };
 
-/** Lo que trajo cada miembro, sin contar canceladas. Ordenado de más a menos corredores. */
+/** Lo que vendió cada persona o negocio, sin contar canceladas. Ordenado de más a menos corredores. */
 export function desempenoEquipo(equipo: Miembro[], lista: InscripcionPanel[]): DesempenoMiembro[] {
   return equipo
     .map((miembro) => {
@@ -24,12 +25,12 @@ export function desempenoEquipo(equipo: Miembro[], lista: InscripcionPanel[]): D
     .sort((a, b) => b.corredores - a.corredores || a.miembro.nombre.localeCompare(b.miembro.nombre));
 }
 
-/** Qué parte de los corredores llegó por un link del equipo (0 a 1). */
-export function parteDelEquipo(lista: InscripcionPanel[]): number {
-  const vivas = lista.filter((i) => i.estadoPago !== 'cancelado');
-  const total = vivas.reduce((s, i) => s + i.corredores.length, 0);
-  const conLink = vivas.filter((i) => i.equipoId).reduce((s, i) => s + i.corredores.length, 0);
-  return total ? conLink / total : 0;
+/** Corredores por quién los trajo, sin contar canceladas. */
+export function porCanal(equipo: Miembro[], lista: InscripcionPanel[]): Record<TipoVendedor | 'directo', number> {
+  const tipos = new Map(equipo.map((m) => [m.id, m.tipo]));
+  const canales = { negocio: 0, persona: 0, directo: 0 };
+  for (const i of lista) if (i.estadoPago !== 'cancelado') canales[(i.equipoId && tipos.get(i.equipoId)) || 'directo'] += i.corredores.length;
+  return canales;
 }
 
 export type Balance = {
@@ -89,14 +90,16 @@ export function gastosPorCategoria(gastos: Gasto[]): Record<string, number> {
   return gastos.reduce<Record<string, number>>((m, g) => ((m[g.categoria] = (m[g.categoria] ?? 0) + g.monto), m), {});
 }
 
-/** Código para el link de invitación a partir del nombre: «Sofía Ramírez» → «sofia-ramirez». */
-export function codigoDesdeNombre(nombre: string): string {
-  return nombre
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 30)
-    .replace(/-+$/, '');
+/** Código para alguien nuevo: su nombre, corto y sin repetir uno que ya exista. */
+export function sugerirCodigo(nombre: string, usados: string[]): string {
+  let base = comoCodigo(nombre);
+  if (base.length > 20)
+    base = base
+      .slice(0, 21)
+      .replace(/-[^-]*$/, '')
+      .slice(0, 20);
+  if (!base) return '';
+  let codigo = base;
+  for (let n = 2; usados.includes(codigo); n++) codigo = `${base}-${n}`;
+  return codigo;
 }

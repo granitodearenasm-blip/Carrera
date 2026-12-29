@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 
 // Campos con etiqueta siempre visible, ayuda y error junto al campo (nunca solo un placeholder).
 
@@ -114,23 +114,26 @@ export function Select({ id: fijo, label, value, onChange, options, placeholder 
   const id = fijo ?? auto;
   return (
     <Envoltura id={id} label={label} hint={hint} error={error} required={required} className={className}>
-      <select
-        id={id}
-        value={value}
-        required={required}
-        disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describe(id, hint, error)}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${CAJA} bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%236A4207' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")] cursor-pointer appearance-none bg-[position:right_0.75rem_center] bg-no-repeat pr-10 ${error ? 'border-danger' : 'border-line-strong'}`}
-      >
-        <option value="">{placeholder}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          required={required}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describe(id, hint, error)}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${CAJA} cursor-pointer appearance-none pr-10 ${error ? 'border-danger' : 'border-line-strong'}`}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={20} aria-hidden="true" strokeWidth={2.5} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
+      </div>
     </Envoltura>
   );
 }

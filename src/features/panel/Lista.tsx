@@ -1,94 +1,48 @@
-import { CONFIG } from '../../config';
-import { fechaHora, pesos } from '../../shared/format';
-import { Chip } from '../../shared/ui/Chip';
-import { TextField } from '../../shared/ui/fields';
+import { fechaHora, pesos, plural } from '../../shared/format';
 import type { InscripcionPanel } from '../../services/supabase/panel';
 import { EstadoBadge } from './EstadoBadge';
-import type { Filtros } from './estadisticas';
 
-const ESTADOS: [Filtros['estado'], string][] = [
-  ['todas', 'Todas'],
-  ['revisar', 'Por revisar'],
-  ['pendiente', 'Pendientes'],
-  ['pagado', 'Pagadas'],
-  ['cancelado', 'Canceladas'],
-];
+const COLUMNAS = ['Quién', 'Números', 'Pago', 'Total', 'Vendió', 'Folio y fecha'];
 
-export function FiltrosPanel({ f, cambiar }: { f: Filtros; cambiar: (f: Filtros) => void }) {
+/** Inscripciones en tabla (tarjetas en el celular). Toda la fila abre el detalle. */
+export function Lista({ lista, vendedores, abrir }: { lista: InscripcionPanel[]; vendedores: Map<string, string>; abrir: (i: InscripcionPanel) => void }) {
+  const celda = 'px-4 md:py-3 md:align-top';
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <TextField
-        label="Buscar"
-        kind="search"
-        placeholder="Folio, número, nombre, correo…"
-        value={f.texto}
-        onChangeText={(texto) => cambiar({ ...f, texto })}
-        className="w-full sm:w-72"
-      />
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Estado de pago">
-        {ESTADOS.map(([v, t]) => (
-          <Chip key={v} pressed={f.estado === v} onPress={() => cambiar({ ...f, estado: v })}>
-            {t}
-          </Chip>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Distancia">
-        {['', ...CONFIG.categorias.map((c) => c.id)].map((d) => (
-          <Chip key={d || 'todas'} pressed={f.distancia === d} onPress={() => cambiar({ ...f, distancia: d })}>
-            {d || 'Todas las distancias'}
-          </Chip>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Tabla de inscripciones; cada fila abre su detalle. */
-export function Lista({ lista, abrir }: { lista: InscripcionPanel[]; abrir: (i: InscripcionPanel) => void }) {
-  return (
-    <div className="overflow-x-auto rounded-md bg-surface contorno-fino">
-      <table className="w-full min-w-[44rem] text-small">
+    <div className="bg-surface contorno-fino">
+      <table className="block w-full text-small md:table">
         <caption className="sr-only">Inscripciones</caption>
-        <thead className="border-b-[1.5px] border-line text-left text-fg-muted">
+        <thead className="hidden border-b-[1.5px] border-line text-left text-fg-muted md:table-header-group">
           <tr>
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Folio
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Quién
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Números
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Estado
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              Total
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Fecha
-            </th>
+            {COLUMNAS.map((c) => (
+              <th key={c} scope="col" className={`px-4 py-3 font-semibold ${c === 'Total' ? 'text-right' : ''}`}>
+                {c}
+              </th>
+            ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="block divide-y divide-line md:table-row-group">
           {lista.map((i) => (
-            <tr key={i.id} className={`hover:bg-hover ${i.estadoPago === 'cancelado' ? 'text-fg-muted' : ''}`}>
-              <td className="px-3 py-2.5">
-                <button type="button" onClick={() => abrir(i)} className="min-h-9 cursor-pointer font-bold text-link underline underline-offset-4">
-                  {i.folio}
+            <tr key={i.id} className={`relative grid grid-cols-[1fr_auto] gap-y-1 py-4 hover:bg-hover md:table-row ${i.estadoPago === 'cancelado' ? 'text-fg-muted' : ''}`}>
+              <td className={celda}>
+                <button
+                  type="button"
+                  onClick={() => abrir(i)}
+                  className="cursor-pointer text-left text-body font-bold underline-offset-4 before:absolute before:inset-0 before:content-[''] hover:underline"
+                >
+                  {i.tipo === 'Grupo' ? i.grupo : i.corredores[0]?.nombre}
                 </button>
+                {i.tipo === 'Grupo' ? <span className="block text-fg-muted">Grupo de {plural(i.corredores.length, 'corredor', 'corredores')}</span> : null}
               </td>
-              <td className="px-3 py-2.5">
-                <span className="font-semibold">{i.tipo === 'Grupo' ? i.grupo : i.corredores[0]?.nombre}</span>
-                <span className="block text-fg-muted">{i.tipo === 'Grupo' ? `${i.corredores.length} corredores` : i.correo}</span>
-              </td>
-              <td className="px-3 py-2.5 tabular-nums">{i.corredores.map((c) => `#${c.numero}`).join(', ')}</td>
-              <td className="px-3 py-2.5">
+              <td className={`${celda} order-3 tabular-nums md:max-w-40`}>{i.corredores.map((c) => `#${c.numero}`).join(', ')}</td>
+              <td className={`${celda} order-1 text-right md:text-left`}>
                 <EstadoBadge ins={i} />
               </td>
-              <td className="px-3 py-2.5 text-right font-bold tabular-nums">{pesos(i.total)}</td>
-              <td className="px-3 py-2.5 whitespace-nowrap text-fg-muted">{fechaHora(i.creado)}</td>
+              <td className={`${celda} order-4 text-right font-bold tabular-nums`}>{pesos(i.total)}</td>
+              <td className={`${celda} order-5`}>{(i.equipoId && vendedores.get(i.equipoId)) || <span className="text-fg-muted">Sin código</span>}</td>
+              <td className={`${celda} order-6 text-right whitespace-nowrap text-fg-muted md:text-left`}>
+                <span className="font-semibold tabular-nums">{i.folio}</span>
+                <span className="ml-2 md:ml-0 md:block">{fechaHora(i.creado)}</span>
+              </td>
             </tr>
           ))}
         </tbody>

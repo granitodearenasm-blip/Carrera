@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Miembro } from '../../services/supabase/equipo';
 import type { Gasto, Patrocinio } from '../../services/supabase/finanzas';
 import type { InscripcionPanel } from '../../services/supabase/panel';
-import { balance, codigoDesdeNombre, desempenoEquipo, gastosPorCategoria, parteDelEquipo } from './cuentas';
+import { balance, desempenoEquipo, gastosPorCategoria, porCanal, sugerirCodigo } from './cuentas';
 
-const miembro = (id: string, nombre: string): Miembro => ({ id, nombre, codigo: id, clave: `k-${id}`, activo: true, creado: new Date() });
+const miembro = (id: string, nombre: string): Miembro => ({ id, tipo: 'persona', nombre, codigo: id, clave: `k-${id}`, activo: true, creado: new Date() });
 const ins = (estadoPago: InscripcionPanel['estadoPago'], corredores: number, equipoId: string | null = null): InscripcionPanel =>
   ({ estadoPago, total: corredores * 350, equipoId, corredores: Array.from({ length: corredores }, () => ({})) }) as InscripcionPanel;
 const pat = (monto: number, estado: Patrocinio['estado']) => ({ monto, estado }) as Patrocinio;
@@ -18,7 +18,8 @@ describe('equipo', () => {
     expect(d[0]).toMatchObject({ inscripciones: 2, corredores: 3, corredoresPagados: 2, recaudado: 700, porCobrar: 350 });
     expect(d[2].corredores).toBe(0);
   });
-  it('parte que llegó por links', () => expect(parteDelEquipo(lista)).toBeCloseTo(6 / 10));
+  it('separa a los corredores por quién los trajo', () =>
+    expect(porCanal([miembro('a', 'Ana'), { ...miembro('b', 'Café'), tipo: 'negocio' }], lista)).toEqual({ negocio: 3, persona: 3, directo: 4 }));
 });
 
 describe('balance', () => {
@@ -40,5 +41,8 @@ describe('balance', () => {
 });
 
 describe('códigos de invitación', () => {
-  it('quita acentos y espacios', () => expect(codigoDesdeNombre('  Sofía Ramírez Núñez ')).toBe('sofia-ramirez-nunez'));
+  it('quita acentos y espacios', () => expect(sugerirCodigo('  Sofía Ramírez Núñez ', [])).toBe('sofia-ramirez-nunez'));
+  it('corta los nombres largos entre palabras', () => expect(sugerirCodigo('Tienda de Deportes El Corredor Feliz', [])).toBe('tienda-de-deportes'));
+  it('si ya existe, le agrega un número', () => expect(sugerirCodigo('Café Moral', ['cafe-moral', 'cafe-moral-2'])).toBe('cafe-moral-3'));
+  it('sin nombre no hay código', () => expect(sugerirCodigo(' ', [])).toBe(''));
 });

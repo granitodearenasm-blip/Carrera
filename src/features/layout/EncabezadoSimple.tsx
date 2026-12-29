@@ -9,7 +9,7 @@ export function EncabezadoSimple({ titulo }: { titulo: string }) {
     <header className="border-b-[3px] border-outline bg-ink text-on-ink">
       <Contenedor className="flex h-16 items-center justify-between gap-3">
         <Button label="Volver al sitio" icon={ArrowLeft} variant="link" to="/" className="text-on-ink" />
-        <span className="font-display text-[1.3rem] font-bold">{titulo}</span>
+        <span className="hidden font-display text-[1.3rem] font-bold sm:inline">{titulo}</span>
         <ThemeSwitch />
       </Contenedor>
       <Saekdong className="h-1.5" />

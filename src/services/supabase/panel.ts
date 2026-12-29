@@ -35,7 +35,7 @@ export type InscripcionPanel = {
   notas: string;
   creado: Date;
   reporte: PagoReportado | null;
-  /** Miembro del equipo que la trajo (su link), si hubo */
+  /** Persona del equipo o negocio que la vendió (por su código), si hubo */
   equipoId: string | null;
   corredores: CorredorPanel[];
 };

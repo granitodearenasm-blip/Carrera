@@ -159,6 +159,11 @@ label {
   background-image: repeating-linear-gradient(135deg, var(--color-sand) 0 5px, transparent 5px 10px);
 }
 
+/* Lo mismo sobre marino: lugares apartados que faltan de pagar (panel) */
+@utility rayado-ink {
+  background-image: repeating-linear-gradient(135deg, var(--color-accent-soft) 0 3px, transparent 3px 8px);
+}
+
 /* Perforación del dorsal (el talón que se desprende) */
 @utility perforado {
   background-image: radial-gradient(circle, var(--perforado, var(--color-outline)) 1.6px, transparent 1.8px);
