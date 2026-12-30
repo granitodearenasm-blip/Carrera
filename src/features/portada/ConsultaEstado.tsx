@@ -7,7 +7,7 @@ import { ConsultaInscripcion } from '../pago/ConsultaInscripcion';
 // Los mismos nombres que muestra la consulta (pago/EstadoInscripcion.tsx)
 const ESTADOS = [
   { nombre: 'Pendiente de pago', tone: 'sand', texto: 'Tu número está apartado. Paga antes de la fecha límite y avísanos aquí mismo.' },
-  { nombre: 'Pago en revisión', tone: 'info', texto: 'Recibimos tu aviso y estamos buscando tu pago.' },
+  { nombre: 'Pago en revisión', tone: 'info', texto: 'Recibimos tu aviso y estamos revisando tu pago.' },
   { nombre: 'Pago confirmado', tone: 'success', texto: 'Tu lugar en la carrera está asegurado.' },
 ] as const;
 
