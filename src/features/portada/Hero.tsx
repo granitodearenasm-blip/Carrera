@@ -43,6 +43,12 @@ export function Hero() {
             <Button label={`Inscríbete por ${pesos(PRECIO)}`} size="lg" href="#inscripcion" />
             <Button label="Conoce la causa" icon={ArrowDown} iconPosition="end" size="lg" variant="secondary" href="#por-que" />
           </div>
+          <p className="mt-5">
+            ¿Ya te inscribiste?{' '}
+            <a href="#mi-inscripcion" className="font-semibold text-link underline decoration-2 underline-offset-4 hover:decoration-[3px]">
+              Revisa tu inscripción
+            </a>
+          </p>
 
           <dl className="mt-8 grid max-w-[34rem] gap-x-6 gap-y-4 border-t-[3px] border-outline pt-5 text-left sm:grid-cols-2">
             <div>

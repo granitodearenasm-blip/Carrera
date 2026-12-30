@@ -92,7 +92,7 @@ Antes de publicar, corre `npm run check`.
 ## Pagos (transferencia y efectivo)
 
 1. Al inscribirse, la persona ve la cuenta de `CONFIG.pago` (banco, CLABE, titular) con su **folio como concepto**.
-2. Cuando paga, entra a **Mi inscripción** (`/mi-inscripcion`, enlazada al pie de la página) con su folio y correo y deja la referencia de la transferencia, o avisa que pagó en efectivo.
+2. Cuando paga, entra a **Mi inscripción** (en el menú de la portada, o directo en `/mi-inscripcion`) con su folio y correo y deja la referencia de la transferencia, o avisa que pagó en efectivo.
 3. En el panel, **Inicio** avisa cuántos hay por revisar, y en **Inscripciones** el filtro **Avisaron que pagaron** muestra esos avisos con la referencia. Busquen el pago en el banco o la caja y, si llegó, **Marcar como pagado**.
 4. La persona ve en **Mi inscripción** que su pago quedó confirmado.
 

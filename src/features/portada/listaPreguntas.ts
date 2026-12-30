@@ -26,7 +26,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Cómo sé que recibieron mi pago?',
     respuesta:
-      'En «Mi inscripción» (al pie de la página) escribes tu folio y tu correo, nos dejas la referencia de tu transferencia o nos avisas que pagaste en efectivo, y ahí mismo ves cuando lo confirmamos.',
+      'En «Mi inscripción» (en el menú) escribes tu folio y tu correo, nos dejas la referencia de tu transferencia o nos avisas que pagaste en efectivo, y ahí mismo ves cuando lo confirmamos.',
   },
   {
     pregunta: '¿Mi número de verdad queda apartado?',

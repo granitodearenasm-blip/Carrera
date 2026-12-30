@@ -1,5 +1,6 @@
 import { BarraInscripcion, Nav } from '../features/layout/Nav';
 import { Footer } from '../features/layout/Footer';
+import { ConsultaEstado } from '../features/portada/ConsultaEstado';
 import { Hero } from '../features/portada/Hero';
 import { Confianza } from '../features/portada/Confianza';
 import { Causa } from '../features/portada/Causa';
@@ -15,7 +16,7 @@ import { useEffect } from 'react';
 
 /**
  * La portada, en el orden en que alguien decide inscribirse: qué es, por qué, dónde, cómo es el día,
- * quién lo respalda, quién organiza, la inscripción (en la página o en persona) y las dudas que quedan.
+ * quién lo respalda, quién organiza, la inscripción (en la página o en persona), la consulta de quien ya se inscribió y las dudas que quedan.
  */
 export default function Inicio() {
   useEffect(capturarReferido, []);
@@ -32,6 +33,7 @@ export default function Inicio() {
         <Organizador />
         <Registro />
         <PuntosInscripcion />
+        <ConsultaEstado />
         <Preguntas />
       </main>
       <Footer />

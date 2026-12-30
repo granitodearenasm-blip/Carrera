@@ -11,11 +11,12 @@ import { Logotipo } from './Logotipo';
 
 // ✏️ Menú: [id de la sección, texto]
 export const SECCIONES = [
-  ['por-que', 'Por qué corremos'],
-  ['sede', 'La sede'],
-  ['carrera', 'La carrera'],
+  ['por-que', 'Causa'],
+  ['sede', 'Sede'],
+  ['carrera', 'Carrera'],
   ['patrocinadores', 'Patrocinadores'],
   ['puntos-de-venta', 'En persona'],
+  ['mi-inscripcion', 'Mi inscripción'],
   ['preguntas', 'Preguntas'],
 ] as const;
 
@@ -52,18 +53,18 @@ export function Nav() {
       <Contenedor className="flex h-[4.25rem] items-center gap-4">
         <a href="#inicio" className="flex items-center gap-2 whitespace-nowrap" aria-label="HANGUK RUN, ir al inicio">
           <Logotipo compacto />
-          <span lang="ko" className="hidden text-[1.15rem] sm:inline">
+          <span lang="ko" className="hidden text-[1.15rem] sm:inline xl:hidden">
             한국
           </span>
         </a>
 
-        <nav className="ml-auto hidden items-center gap-1 xl:flex" aria-label="Secciones">
+        <nav className="ml-auto hidden items-center xl:flex" aria-label="Secciones">
           {SECCIONES.map(([id, texto]) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={activa === id ? 'location' : undefined}
-              className={`px-3 py-2 etiqueta transition-colors ${activa === id ? 'bg-on-ink text-ink' : 'hover:bg-current/10'}`}
+              className={`px-2 py-2 etiqueta tracking-[0.03em] whitespace-nowrap transition-colors ${activa === id ? 'bg-on-ink text-ink' : 'hover:bg-current/10'}`}
             >
               {texto}
             </a>
@@ -105,21 +106,16 @@ export function Nav() {
   );
 }
 
-/** Botón para inscribirse que sigue al bajar: barra en el celular, flotante en la esquina en pantallas grandes. Se esconde en la portada y en la inscripción. */
+/** Botón para inscribirse que sigue al bajar: barra en el celular, flotante en la esquina en pantallas grandes. Se esconde en la portada, en la inscripción y donde consulta quien ya se inscribió. */
 export function BarraInscripcion() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const meta = document.getElementById('inscripcion');
-    const hero = document.getElementById('inicio');
-    if (!meta || !hero) return;
-    const estado = { meta: false, hero: true };
-    const actualizar = () => setVisible(!estado.meta && !estado.hero);
+    const aLaVista = new Set(['inicio']);
     const io = new IntersectionObserver((entradas) => {
-      entradas.forEach((e) => (e.target === meta ? (estado.meta = e.isIntersecting) : (estado.hero = e.isIntersecting)));
-      actualizar();
+      entradas.forEach((e) => (e.isIntersecting ? aLaVista.add(e.target.id) : aLaVista.delete(e.target.id)));
+      setVisible(aLaVista.size === 0);
     });
-    io.observe(meta);
-    io.observe(hero);
+    document.querySelectorAll('#inicio, #inscripcion, #mi-inscripcion').forEach((s) => io.observe(s));
     return () => io.disconnect();
   }, []);
 

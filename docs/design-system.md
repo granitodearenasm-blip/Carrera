@@ -26,7 +26,8 @@ En el orden en que alguien decide inscribirse (patrón "Event Landing" de `ui-ux
 7. **Quién organiza**: Granito de Arena, con datos y proyectos.
 8. **Inscríbete**: "Así de fácil", qué incluye y el asistente.
 9. **Inscríbete en persona**: los puntos de venta autorizados (`CONFIG.puntosVenta`), cómo llegar y qué llevar.
-10. **Preguntas frecuentes** y pie con reglamento y aviso de privacidad.
+10. **¿Ya te inscribiste?**: la consulta por folio y correo (la misma de `/mi-inscripcion`) y qué significa cada estado.
+11. **Preguntas frecuentes** y pie con reglamento y aviso de privacidad.
 
 **Voz**: segunda persona, voz activa, frases cortas; los botones dicen lo que hacen. Nada inventado: lo que falta va con `<Pendiente>`.
 
