@@ -5,18 +5,32 @@ import { miles, pesos, plural } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import type { Miembro } from '../../services/supabase/equipo';
 import type { InscripcionPanel } from '../../services/supabase/panel';
+import type { Reserva } from '../../services/supabase/reservas';
 import { Barras, Bloque, Cifra, Cifras, Encabezado } from './Cifras';
 import { porCanal } from './cuentas';
+import { agruparReservas } from './reservas';
 import { resumir, type Filtros, type Resumen } from './estadisticas';
 
 /** Lo primero que se ve: cómo va la carrera, qué hay que atender hoy y qué kits preparar. */
-export function InicioPanel({ lista, equipo, verInscripciones }: { lista: InscripcionPanel[]; equipo: Miembro[]; verInscripciones: (f: Partial<Filtros>) => void }) {
+export function InicioPanel({
+  lista,
+  equipo,
+  reservas,
+  verInscripciones,
+}: {
+  lista: InscripcionPanel[];
+  equipo: Miembro[];
+  reservas: Reserva[];
+  verInscripciones: (f: Partial<Filtros>) => void;
+}) {
+  // Los que ya tienen corredor se cuentan como corredores
+  const reservados = useMemo(() => agruparReservas(reservas, lista).reduce((s, g) => s + g.sinDatos.length, 0), [reservas, lista]);
   const r = useMemo(() => resumir(lista), [lista]);
   const canales = useMemo(() => porCanal(equipo, lista), [equipo, lista]);
   return (
     <div className="space-y-6">
       <Encabezado titulo="Así va la carrera">Lo que hay que atender hoy y cómo van las inscripciones. Las canceladas no se cuentan.</Encabezado>
-      <Avance r={r} />
+      <Avance r={r} apartados={reservados} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Bloque titulo="Por atender">
           <ul className="mt-3 divide-y divide-line">
@@ -79,15 +93,16 @@ function Pendiente({ icono, titulo, children, accion }: { icono: ReactNode; titu
   );
 }
 
-/** Los lugares de la carrera como una pista que se llena: pagados, por pagar y libres. */
-function Avance({ r }: { r: Resumen }) {
+/** Los lugares de la carrera como una pista que se llena: pagados, por pagar, reservados y libres. */
+function Avance({ r, apartados }: { r: Resumen; apartados: number }) {
   const { minimo, maximo, reservados } = CONFIG.numeros;
   const total = maximo - minimo + 1 - reservados.length;
   const porPagar = r.corredores - r.corredoresPagados;
-  const libres = Math.max(0, total - r.corredores);
+  const libres = Math.max(0, total - r.corredores - apartados);
   const partes = [
     { nombre: 'Pagados', n: r.corredoresPagados, clase: 'bg-accent-soft' },
     { nombre: 'Por pagar', n: porPagar, clase: 'rayado-ink' },
+    ...(apartados ? [{ nombre: 'Reservados sin corredor', n: apartados, clase: 'bg-on-ink/40' }] : []),
     { nombre: 'Lugares libres', n: libres, clase: 'bg-transparent' },
   ];
   return (

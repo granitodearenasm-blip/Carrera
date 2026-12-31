@@ -15,6 +15,7 @@ Esquema completo: [`supabase/migrations/`](../supabase/migrations/). Pruebas de 
 | `apoyos` | Cuentas que entran al panel sencillo, solo consulta (0008) | Nadie desde la página | `cambiar_acceso` |
 | `solicitudes_acceso` | Cuentas creadas en `/panel` que esperan aprobación (0009): `nombre`, `creado`. No ven nada | Nadie desde la página | `solicitar_acceso`, `cambiar_acceso` |
 | `equipo` | Los negocios que venden inscripciones con su código (`tipo` = `negocio`, 0006): `nombre`, `codigo` (se escribe en el paso 4 o llega con el link `/?ref=codigo`), `activo`. Las filas `tipo` = `persona` son del Equipo Hanguk (0003), que ya no se usa: se conservan por sus ventas. `inscripciones.equipo_id` dice quién vendió cada inscripción; el organizador puede corregirlo | Organizadores | Organizadores |
+| `reservas` | Números guardados para patrocinadores y alianzas (0010): `numero`, `para`. Salen ocupados en el tablero, no vencen y, mientras sigan aquí, un disparador (`conservar_reservado`) impide liberarlos | Organizadores | `reservar_numeros`, `liberar_reservas` |
 | `patrocinios` | Dinero de patrocinadores (0003): `patrocinador`, `monto`, `estado` (`comprometido`/`cobrado`), `notas` | Organizadores | Organizadores |
 | `gastos` | Gastos de la carrera (0003): `concepto`, `monto` y `pagado` (0007: cuánto se ha pagado, de 0 al monto). `categoria` y `fecha` ya no se muestran | Organizadores | Organizadores |
 
@@ -39,6 +40,9 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `listar_accesos()` | Cuenta principal (0009): solicitudes y cuentas con acceso, con nombre y correo | `sin-permiso` |
 | `cambiar_acceso(cuenta, nuevo)` | Cuenta principal (0009): `organizador`, `apoyo` o `ninguno` (rechaza o quita). No toca a otra principal | `sin-permiso`, `datos-invalidos`, `cuenta-principal`, `no-existe` |
 | `faltan_de_pagar()` | Lo único que ve una cuenta de apoyo (0008): inscripciones `pendiente` con folio, nombre, grupo, corredores (número y nombre), teléfono, total, fecha límite y si ya avisó de su pago. Sin correo, edad, contacto de emergencia ni notas | `sin-permiso` |
+| `reservar_numeros(nums, para)` | Organizadores (0010): guarda hasta 200 números, todos o ninguno | `sin-permiso`, `datos-invalidos`, `fuera-de-rango`, `numeros-ocupados` (detalle: lista) |
+| `asignar_reserva(n, datos)` | Organizadores (0010): crea la inscripción de cortesía (total 0, pagada) de un número reservado y devuelve su folio. No registra la carta responsiva | `sin-permiso`, `no-existe`, `ya-asignado`, `datos-invalidos` |
+| `liberar_reservas(nums)` | Organizadores (0010): devuelve al público los que no tienen corredor | `sin-permiso`, `no-existe`, `ya-asignado` |
 | `liberar_vencidas()` | Tarea automática (0004), cada 15 min con pg_cron; la página no la puede llamar. Cancela las inscripciones `pendiente` cuyo `pagar_antes_de` ya pasó (hora de CDMX) **y que no avisaron de su pago**, les deja una nota y libera sus números. También borra los apartados vencidos del tablero. Devuelve cuántas canceló | — |
 | `es_organizador()` | ¿La sesión está en `organizadores`? | — |
 
@@ -74,6 +78,7 @@ Todas son `security definer` con `search_path = ''`, y solo las ejecuta quien ti
 | `0007_gastos_pagado.sql` | `gastos.pagado`: cuánto se ha pagado de cada gasto. Va **antes** de publicar el sitio |
 | `0008_apoyo.sql` | Tabla `apoyos`; funciones `mi_acceso` y `faltan_de_pagar`; elimina `mi_equipo`. Va **antes** de publicar el sitio |
 | `0009_accesos.sql` | Tabla `solicitudes_acceso`; `organizadores.principal` (las cuentas que ya existían quedan como principales); funciones `solicitar_acceso`, `listar_accesos` y `cambiar_acceso`; `mi_acceso` y `faltan_de_pagar` distinguen a las cuentas pendientes. Va **antes** de publicar el sitio |
+| `0010_reservas.sql` | Tabla `reservas` y su disparador; funciones `reservar_numeros`, `asignar_reserva` y `liberar_reservas`. Va **antes** de publicar el sitio |
 
 ## Migraciones nuevas
 

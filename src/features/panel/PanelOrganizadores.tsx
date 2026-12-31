@@ -6,15 +6,17 @@ import { listarAccesos, type CuentaPanel } from '../../services/supabase/accesos
 import { listarEquipo, type Miembro } from '../../services/supabase/equipo';
 import { listarGastos, listarPatrocinios, type Gasto, type Patrocinio } from '../../services/supabase/finanzas';
 import { listarInscripciones, type InscripcionPanel } from '../../services/supabase/panel';
+import { listarReservas, type Reserva } from '../../services/supabase/reservas';
 import { Accesos } from './Accesos';
 import { porRevisar, SIN_FILTROS, type Filtros } from './estadisticas';
 import { Finanzas } from './Finanzas';
 import { InicioPanel } from './InicioPanel';
 import { esSeccion, Menu, type SeccionPanel } from './Menu';
 import { PanelInscripciones } from './PanelInscripciones';
+import { Reservados } from './Reservados';
 import { Vendedores } from './Vendedores';
 
-type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[]; cuentas: CuentaPanel[] };
+type Datos = { lista: InscripcionPanel[]; equipo: Miembro[]; patrocinios: Patrocinio[]; gastos: Gasto[]; cuentas: CuentaPanel[]; reservas: Reserva[] };
 
 /** A quién se le puede asignar una venta: los negocios, y las personas del equipo anterior solo si ya vendieron. */
 const conVentas = ({ equipo, lista }: Datos) => equipo.filter((m) => m.tipo === 'negocio' || lista.some((i) => i.equipoId === m.id));
@@ -30,9 +32,9 @@ export function PanelOrganizadores({ correo, principal }: { correo: string; prin
   const seccion = esSeccion(ver) && (principal || ver !== 'accesos') ? ver : 'inicio';
 
   const cargar = useCallback(() => {
-    Promise.all([listarInscripciones(), listarEquipo(), listarPatrocinios(), listarGastos(), principal ? listarAccesos() : []])
-      .then(([lista, equipo, patrocinios, gastos, cuentas]) => {
-        setDatos({ lista, equipo, patrocinios, gastos, cuentas });
+    Promise.all([listarInscripciones(), listarEquipo(), listarPatrocinios(), listarGastos(), principal ? listarAccesos() : [], listarReservas()])
+      .then(([lista, equipo, patrocinios, gastos, cuentas, reservas]) => {
+        setDatos({ lista, equipo, patrocinios, gastos, cuentas, reservas });
         setError('');
       })
       .catch(() => setError('No pudimos cargar el panel. Revisa tu conexión y vuelve a intentarlo.'))
@@ -73,8 +75,9 @@ export function PanelOrganizadores({ correo, principal }: { correo: string; prin
         ) : null}
         {datos ? (
           <>
-            {seccion === 'inicio' ? <InicioPanel lista={datos.lista} equipo={datos.equipo} verInscripciones={verInscripciones} /> : null}
+            {seccion === 'inicio' ? <InicioPanel reservas={datos.reservas} lista={datos.lista} equipo={datos.equipo} verInscripciones={verInscripciones} /> : null}
             {seccion === 'inscripciones' ? <PanelInscripciones lista={datos.lista} equipo={conVentas(datos)} filtros={filtros} setFiltros={setFiltros} recargar={cargar} /> : null}
+            {seccion === 'reservados' ? <Reservados reservas={datos.reservas} lista={datos.lista} recargar={cargar} /> : null}
             {seccion === 'negocios' ? (
               <Vendedores equipo={datos.equipo} lista={datos.lista} recargar={cargar} verInscripciones={(vendedor) => verInscripciones({ vendedor })} />
             ) : null}

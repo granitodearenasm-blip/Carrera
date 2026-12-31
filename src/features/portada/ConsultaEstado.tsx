@@ -1,4 +1,4 @@
-import { INSTAGRAM_URL } from '../../config';
+import { INSTAGRAM_URL, WHATSAPP_URL } from '../../config';
 import { Badge } from '../../shared/ui/Badge';
 import { hayNube } from '../../services/supabase/client';
 import { Seccion } from '../layout/Seccion';
@@ -40,8 +40,8 @@ export function ConsultaEstado() {
           </dl>
           <p className="mt-6 text-small text-fg-muted">
             ¿No encuentras tu folio? Escríbenos por{' '}
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="font-semibold text-link underline underline-offset-4">
-              Instagram
+            <a href={WHATSAPP_URL || INSTAGRAM_URL} target="_blank" rel="noreferrer" className="font-semibold text-link underline underline-offset-4">
+              {WHATSAPP_URL ? 'WhatsApp' : 'Instagram'}
             </a>{' '}
             con tu nombre y tu número de corredor.
           </p>

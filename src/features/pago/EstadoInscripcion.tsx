@@ -12,7 +12,7 @@ import { ReportarPago } from './ReportarPago';
 const HOY = new Date(new Date().setHours(0, 0, 0, 0));
 
 function Etiqueta({ e }: { e: Estado }) {
-  if (e.estadoPago === 'pagado') return <Badge tone="success">Pago confirmado</Badge>;
+  if (e.estadoPago === 'pagado') return <Badge tone="success">{e.total ? 'Pago confirmado' : 'Lugar confirmado'}</Badge>;
   if (e.estadoPago === 'cancelado') return <Badge>Cancelada</Badge>;
   if (e.reporte) return <Badge tone="info">Pago en revisión</Badge>;
   return e.pagarAntesDe < HOY ? <Badge tone="danger">Pago vencido</Badge> : <Badge tone="sand">Pendiente de pago</Badge>;
@@ -47,7 +47,11 @@ export function EstadoInscripcion({ e, correo, alReportar }: { e: Estado; correo
         ) : null}
       </dl>
 
-      {e.estadoPago === 'pagado' ? <Alerta tone="success">¡Listo! Recibimos tu pago y tu lugar en {CONFIG.nombreCarrera} está confirmado. Nos vemos en la salida.</Alerta> : null}
+      {e.estadoPago === 'pagado' ? (
+        <Alerta tone="success">
+          ¡Listo! {e.total ? 'Recibimos tu pago y tu lugar' : 'Tu lugar'} en {CONFIG.nombreCarrera} está confirmado. Nos vemos en la salida.
+        </Alerta>
+      ) : null}
       {e.estadoPago === 'cancelado' ? <Alerta tone="info">Esta inscripción se canceló y sus números quedaron libres. Si crees que es un error, escríbenos.</Alerta> : null}
 
       {pendiente && r && !corrigiendo ? (

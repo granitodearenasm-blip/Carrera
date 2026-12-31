@@ -356,5 +356,50 @@ await espera('…y se le quita el acceso', ORG, cambiar(NUEVA, 'ninguno'), true)
 await acceso(NUEVA, null);
 await espera('…deja de ver la lista', NUEVA, faltan, false, error('sin-permiso'));
 
+console.log('— Números reservados (0010)');
+const reservar = (nums, para = 'Trellum') => `select public.reservar_numeros('{${nums}}', '${para}')`;
+const persona = {
+  nombre: 'Rosa Díaz Luna',
+  edad: '30',
+  sexo: 'Femenino',
+  categoria: '5K',
+  talla: 'M',
+  correo: 'Rosa@Example.com',
+  telefono: '2221112233',
+  emergenciaNombre: 'Luis Díaz',
+  emergenciaTelefono: '2223334455',
+};
+const asignar = (n, extra = {}) => `select public.asignar_reserva(${n}, '${JSON.stringify({ ...persona, ...extra })}'::jsonb) f`;
+const enTablero = (texto, n, estado) => espera(texto, null, `select estado from public.tablero where numero = ${n}`, true, (r) => r.rows[0]?.estado === estado);
+const liberarRes = (nums) => `select public.liberar_reservas('{${nums}}')`;
+await espera('un visitante no reserva', ANA, reservar('600'), false, error('sin-permiso'));
+await espera('apoyo tampoco', APOYO, reservar('600'), false, error('sin-permiso'));
+await espera('Ana aparta el 603', ANA, 'select public.apartar_numero(603)', true);
+await espera('si uno está ocupado no se reserva ninguno', ORG, reservar('602,603'), false, (r) => r.error.includes('numeros-ocupados') && r.detail === '603');
+await espera('…ni quedó el 602', null, 'select count(*)::int n from public.tablero where numero = 602', true, (r) => r.rows[0].n === 0);
+await espera('fuera de rango no', ORG, reservar('700,701'), false, error('fuera-de-rango'));
+await espera('la organizadora reserva 600, 601 y 602', ORG, reservar('600,601,602'), true);
+await enTablero('…salen ocupados en la página', 600, 'confirmado');
+await espera('…y nadie los aparta', ANA, 'select public.apartar_numero(600)', false, error('ocupado'));
+await espera('un visitante no ve para quién son', ANA, 'select count(*)::int n from public.reservas', true, (r) => r.rows[0].n === 0);
+await espera('sin sesión tampoco', null, 'select * from public.reservas', false);
+await espera('un visitante no asigna', ANA, asignar(600), false, error('sin-permiso'));
+await espera('datos incompletos no se guardan', ORG, asignar(600, { talla: null }), false, error('datos-invalidos'));
+const cortesia = (await espera('se le pone corredor al 600', ORG, asignar(600), true)).rows[0].f;
+await espera('…sin costo, pagada y con nota', ORG, `select total, estado_pago, notas, correo, id from public.inscripciones where folio = ${cortesia}`, true, (r) => {
+  const i = r.rows[0];
+  return i.total === 0 && i.estado_pago === 'pagado' && i.notas === 'Cortesía: Trellum' && i.correo === 'rosa@example.com';
+});
+await espera('…no se asigna dos veces', ORG, asignar(600), false, error('ya-asignado'));
+await espera('…ni se suelta con corredor', ORG, liberarRes('600,601'), false, error('ya-asignado'));
+await espera('al cancelarla', ORG, `select public.cambiar_estado_pago((select id from public.inscripciones where folio = ${cortesia}), 'cancelado')`, true);
+await enTablero('…el 600 sigue reservado', 600, 'confirmado');
+await espera('…y se le pone otro corredor', ORG, asignar(600, { nombre: 'Otra Persona' }), true);
+await liberar('la tarea automática no toca los reservados', 0);
+await enTablero('…el 601 sigue ahí', 601, 'confirmado');
+await espera('un visitante no suelta', ANA, liberarRes('601'), false, error('sin-permiso'));
+await espera('la organizadora suelta el 601', ORG, liberarRes('601'), true);
+await espera('…y Ana ya lo puede apartar', ANA, 'select public.apartar_numero(601)', true);
+
 console.log(fallas ? `\n${fallas} prueba(s) de base de datos fallaron` : '\nBase de datos: todo bien');
 process.exit(fallas ? 1 : 0);

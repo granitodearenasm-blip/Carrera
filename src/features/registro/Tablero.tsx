@@ -1,17 +1,15 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Dices, RotateCw, Search, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Dices, RotateCw, Search, X } from 'lucide-react';
 import { CONFIG } from '../../config';
 import { miles } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Chip } from '../../shared/ui/Chip';
 import { Spinner } from '../../shared/ui/Spinner';
+import { Leyenda, RANGOS, rangoDe, Rejilla, type CeldaNumero } from './Rejilla';
 import { alAzar, alternarNumero, asignarConsecutivos, enProceso, estaOcupado, reintentarConexion, useRegistro } from './store';
 
 const { minimo: MIN, maximo: MAX } = CONFIG.numeros;
-const RANGOS: [number, number][] = [];
-for (let s = MIN; s <= MAX; s += 100) RANGOS.push([s, Math.min(s + 99, MAX)]);
-
-type Celda = { n: number; ocupado: boolean; mio: boolean; proceso: boolean };
+const EN_PROCESO = `Alguien lo está apartando. Se libera si no termina su registro en ${CONFIG.apartado.minutos} minutos.`;
 
 /** Paso 2: tablero de números con disponibilidad en tiempo real. */
 export function Tablero() {
@@ -20,51 +18,37 @@ export function Tablero() {
   const [soloLibres, setSoloLibres] = useState(false);
   const [buscar, setBuscar] = useState('');
   const [desde, setDesde] = useState('');
-  const [foco, setFoco] = useState<number | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const grupo = s.cantidad > 1;
 
   // s.version cambia cada vez que el tablero debe volver a dibujarse (tiempo real, apartados que vencen…)
   const { celdas, libres } = useMemo(() => {
     let libres = 0;
-    const celdas: Celda[] = [];
+    const celdas: CeldaNumero[] = [];
     for (let n = MIN; n <= MAX; n++) {
       const ocupado = estaOcupado(n);
       const mio = !ocupado && s.seleccion.includes(n);
       const proceso = !ocupado && !mio && enProceso(n);
       if (!ocupado && !proceso) libres++;
-      celdas.push({ n, ocupado, mio, proceso });
+      if (ocupado) celdas.push({ n, estado: 'ocupado', etiqueta: 'ocupado' });
+      else if (mio) celdas.push({ n, estado: 'mio', etiqueta: 'apartado para ti' });
+      else if (proceso) celdas.push({ n, estado: 'proceso', etiqueta: 'alguien lo está apartando', titulo: EN_PROCESO });
+      else celdas.push({ n, estado: 'libre', etiqueta: 'libre' });
     }
     return { celdas, libres };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version es la señal de repintado
   }, [s.version, s.seleccion]);
 
   const [a, b] = RANGOS[rango];
-  const visibles = celdas.filter((c) => c.n >= a && c.n <= b && (!soloLibres || (!c.ocupado && !c.proceso)));
-  const activo = foco !== null && visibles.some((c) => c.n === foco) ? foco : (visibles.find((c) => !c.ocupado && !c.proceso)?.n ?? visibles[0]?.n);
+  const visibles = celdas.filter((c) => c.n >= a && c.n <= b && (!soloLibres || c.estado === 'libre' || c.estado === 'mio'));
   const faltan = s.seleccion.filter((n) => n === null).length;
 
   const irANumero = () => {
     const n = parseInt(buscar, 10);
     if (isNaN(n) || n < MIN || n > MAX) return;
-    setRango(Math.floor((n - MIN) / 100));
+    setRango(rangoDe(n));
     setSoloLibres(false);
-    setFoco(n);
     requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-n="${n}"]`)?.focus());
-  };
-
-  // Flechas, Inicio y Fin mueven el foco dentro del tablero (un solo punto de tabulación)
-  const teclas = (e: KeyboardEvent<HTMLDivElement>) => {
-    const botones = [...(grid.current?.querySelectorAll<HTMLButtonElement>('button[data-n]') ?? [])];
-    const i = botones.findIndex((x) => x === document.activeElement);
-    if (i === -1) return;
-    const columnas = botones.filter((x) => x.offsetTop === botones[0].offsetTop).length || 1;
-    const mover = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columnas, ArrowUp: -columnas, Home: -i, End: botones.length - 1 - i }[e.key];
-    if (mover === undefined) return;
-    e.preventDefault();
-    const destino = botones[Math.max(0, Math.min(botones.length - 1, i + mover))];
-    setFoco(Number(destino.dataset.n));
-    destino.focus();
   };
 
   return (
@@ -170,43 +154,8 @@ export function Tablero() {
         </label>
       </div>
 
-      <Leyenda />
-
-      <div
-        ref={grid}
-        role="group"
-        aria-label={`Números del ${a} al ${b}. Usa las flechas para moverte.`}
-        onKeyDown={teclas}
-        className="mt-3 grid max-h-[28rem] [scrollbar-width:thin] grid-cols-5 gap-1.5 overflow-y-auto rounded-lg bg-sunken p-2 sm:grid-cols-10"
-      >
-        {visibles.map(({ n, ocupado, mio, proceso }) => (
-          <button
-            key={n}
-            data-n={n}
-            type="button"
-            tabIndex={n === activo ? 0 : -1}
-            aria-disabled={ocupado || proceso || undefined}
-            onClick={() => !ocupado && !proceso && alternarNumero(n)}
-            onFocus={() => setFoco(n)}
-            aria-pressed={mio}
-            aria-label={`${n}${ocupado ? ', ocupado' : proceso ? ', alguien lo está apartando' : mio ? ', apartado para ti' : ', libre'}`}
-            title={proceso ? `Alguien lo está apartando. Se libera si no termina su registro en ${CONFIG.apartado.minutos} minutos.` : undefined}
-            className={`relative h-11 rounded-sm font-display text-[0.95rem] font-semibold tabular-nums transition-[background-color,transform] duration-(--duration-fast) ${
-              ocupado
-                ? 'cursor-not-allowed bg-transparent text-fg-muted/60 line-through'
-                : proceso
-                  ? 'cursor-not-allowed border-[1.5px] border-line-strong bg-surface rayado text-fg-muted'
-                  : mio
-                    ? 'cursor-pointer border-[2.5px] border-on-accent bg-accent text-on-accent shadow-sm'
-                    : 'cursor-pointer border-[1.5px] border-line bg-surface text-fg hover:border-outline hover:bg-sand active:scale-95'
-            }`}
-          >
-            {n}
-            {mio ? <Check size={11} strokeWidth={4} aria-hidden="true" className="absolute top-0.5 right-0.5" /> : null}
-          </button>
-        ))}
-        {!visibles.length ? <p className="col-span-full py-8 text-center text-fg-muted">No quedan números libres en este rango. Prueba otro.</p> : null}
-      </div>
+      <Leyenda estados={['libre', 'mio', 'proceso', 'ocupado']} />
+      <Rejilla ref={grid} celdas={visibles} rango={rango} alTocar={alternarNumero} />
     </div>
   );
 }
@@ -220,31 +169,5 @@ function Estado() {
       <span className="flex-1">{conexion.texto}</span>
       {conexion.tipo === 'error' ? <Button label="Reintentar" icon={RotateCw} variant="link" size="sm" onPress={reintentarConexion} /> : null}
     </div>
-  );
-}
-
-function Leyenda() {
-  const muestra = 'inline-block h-5 w-7 rounded-[5px]';
-  return (
-    <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-small text-fg-muted" aria-label="Qué significa cada número">
-      <li className="flex items-center gap-2">
-        <i aria-hidden="true" className={`${muestra} border-[1.5px] border-line bg-surface`} />
-        Libre
-      </li>
-      <li className="flex items-center gap-2">
-        <i aria-hidden="true" className={`${muestra} border-[2.5px] border-on-accent bg-accent`} />
-        Tuyo
-      </li>
-      <li className="flex items-center gap-2">
-        <i aria-hidden="true" className={`${muestra} border-[1.5px] border-line-strong rayado`} />
-        Alguien lo está apartando
-      </li>
-      <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="font-semibold line-through">
-          12
-        </span>
-        Ocupado
-      </li>
-    </ul>
   );
 }

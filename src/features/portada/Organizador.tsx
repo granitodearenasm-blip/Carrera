@@ -1,5 +1,5 @@
-import { Baby, BookOpen, HandHeart, Mail, Recycle } from 'lucide-react';
-import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '../../config';
+import { Baby, BookOpen, HandHeart, Mail, MessageCircle, Recycle } from 'lucide-react';
+import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from '../../config';
 import { img } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -55,6 +55,7 @@ export function Organizador() {
           </dl>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button label="Escríbenos" icon={Mail} variant="ink" href={`mailto:${EMAIL}`} />
+            {WHATSAPP_URL ? <Button label="WhatsApp" icon={MessageCircle} variant="secondary" href={WHATSAPP_URL} /> : null}
             <Button label="Instagram" variant="secondary" href={INSTAGRAM_URL} />
             <Button label="Facebook" variant="secondary" href={FACEBOOK_URL} />
           </div>

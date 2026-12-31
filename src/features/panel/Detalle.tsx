@@ -26,6 +26,9 @@ export function Detalle({ ins, equipo, onClose, alCambiar }: { ins: InscripcionP
 
   if (!ins) return null;
 
+  // Las de números reservados no cobran: no hay pago que regresar, y al cancelarlas el número vuelve a Reservados
+  const cortesia = ins.total === 0;
+
   const cambiar = async (estado: EstadoPago) => {
     setOcupado(estado);
     setError('');
@@ -36,7 +39,7 @@ export function Detalle({ ins, equipo, onClose, alCambiar }: { ins: InscripcionP
           estado === 'pagado'
             ? `Folio ${ins.folio} marcado como pagado`
             : estado === 'cancelado'
-              ? `Folio ${ins.folio} cancelado; sus números quedaron libres`
+              ? `Folio ${ins.folio} cancelado; ${cortesia ? 'su número sigue reservado' : 'sus números quedaron libres'}`
               : `Folio ${ins.folio} otra vez pendiente`,
         tone: 'success',
       });
@@ -181,7 +184,10 @@ export function Detalle({ ins, equipo, onClose, alCambiar }: { ins: InscripcionP
         <div className="mt-6 flex flex-wrap justify-between gap-3 border-t-[1.5px] border-line pt-5">
           {confirmarCancelar ? (
             <div className="flex w-full flex-wrap items-center gap-3 rounded-md bg-danger-soft p-3">
-              <p className="flex-1 text-small font-semibold text-danger">¿Cancelar el folio {ins.folio}? Sus números quedan libres para otras personas y no se puede deshacer.</p>
+              <p className="flex-1 text-small font-semibold text-danger">
+                ¿Cancelar el folio {ins.folio}?{' '}
+                {cortesia ? 'Su número vuelve a Reservados, para ponerle otro corredor.' : 'Sus números quedan libres para otras personas y no se puede deshacer.'}
+              </p>
               <Button label="No" variant="quiet" size="sm" onPress={() => setConfirmarCancelar(false)} />
               <Button label="Sí, cancelar" variant="danger" size="sm" onPress={() => cambiar('cancelado')} loading={ocupado === 'cancelado'} />
             </div>
@@ -190,7 +196,7 @@ export function Detalle({ ins, equipo, onClose, alCambiar }: { ins: InscripcionP
               <Button label="Cancelar inscripción" icon={Ban} variant="quiet" onPress={() => setConfirmarCancelar(true)} />
               {ins.estadoPago === 'pendiente' ? (
                 <Button label="Marcar como pagado" icon={CircleCheck} onPress={() => cambiar('pagado')} loading={ocupado === 'pagado'} />
-              ) : (
+              ) : cortesia ? null : (
                 <Button label="Regresar a pendiente" icon={RotateCcw} variant="secondary" onPress={() => cambiar('pendiente')} loading={ocupado === 'pendiente'} />
               )}
             </>

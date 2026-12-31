@@ -57,13 +57,13 @@ export const CONFIG = {
   /* 💳 PAGO: por transferencia o en efectivo (sin tarjeta)
      Al inscribirse, la persona ve esta cuenta con su folio como concepto. Después reporta su pago en
      /mi-inscripcion y un organizador lo marca como pagado en el panel al revisarlo.
-     👉 WhatsApp (opcional, para dudas): 52 + 10 dígitos, sin espacios ni "+". Vacío = no se muestra. */
+     👉 WhatsApp de Granito de Arena (dudas, pie de página y folios perdidos): 52 + 10 dígitos, sin espacios ni "+". Vacío = no se muestra. */
   pago: {
     banco: 'BBVA',
     clabe: '012650015441587670',
     titular: 'Angélica García Morales',
     efectivo: 'en nuestros puntos de venta autorizados',
-    whatsapp: '',
+    whatsapp: '522482588149',
     diasParaPagar: 4,
   },
 
@@ -159,5 +159,7 @@ export type NivelPatrocinio = 'platino' | 'oro' | 'plata' | 'bronce';
 export type Patrocinador = { nombre: string; nivel: NivelPatrocinio; logo: string; url?: string; fueraDeCupo?: boolean };
 
 export const EMAIL = 'granitodearena.sm@gmail.com';
+/** Chat de WhatsApp de Granito de Arena; '' si no hay número. */
+export const WHATSAPP_URL = CONFIG.pago.whatsapp ? `https://wa.me/${CONFIG.pago.whatsapp}` : '';
 export const INSTAGRAM_URL = 'https://www.instagram.com/granitodearena.sm/';
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=100075559972420';

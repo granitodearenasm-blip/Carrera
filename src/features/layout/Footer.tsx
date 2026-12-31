@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CONFIG, EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '../../config';
+import { CONFIG, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from '../../config';
 import { fechaConDia, img } from '../../shared/format';
 import { Button } from '../../shared/ui/Button';
 import { Contenedor, Saekdong } from '../../shared/ui/decoracion';
@@ -45,6 +45,11 @@ export function Footer() {
             <a href={`mailto:${EMAIL}`} className={`${ENLACE} [overflow-wrap:anywhere]`}>
               {EMAIL}
             </a>
+            {WHATSAPP_URL ? (
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener" className={ENLACE}>
+                WhatsApp {CONFIG.pago.whatsapp.replace(/^52(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')}
+              </a>
+            ) : null}
           </div>
           <div>
             <h2 className="font-display text-[1.1rem] font-semibold text-accent">Síguenos</h2>
